@@ -441,6 +441,7 @@ svg { flex: none; }
 .ft-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; margin-top: clamp(2rem, 4vw, 3rem); padding-block: 1.25rem 1.5rem; border-top: 1px solid var(--line-d); color: var(--gray-400-d); font-size: .875rem; }
 .ft-legal a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
 .ft-cols > div:first-child { grid-column: 1 / -1; }
+@media (max-width: 479px) { .ft-cols { grid-auto-flow: dense; } .ft-cols > div:nth-child(3) { grid-column: 1 / -1; } }
 @media (min-width: 900px) { .ft-cols { grid-template-columns: 2fr 1fr 1.2fr 1fr; } .ft-cols > div:first-child { grid-column: auto; } }
 
 /* botão flutuante (mobile) */
