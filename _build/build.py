@@ -3,6 +3,7 @@
 Uso:  python3 _build/build.py
 Lê _build/projetos.json e escreve as mesmas URLs do site atual (WordPress):
   /  ·  /sobre/  ·  /servicos/  ·  /portfolio/  ·  /portfolio/<slug-original>/  ·  /contato/
+mais /politica-de-privacidade/ (página nova, exigida pela LGPD),
 além de sitemap.xml e das imagens OG dos projetos.
 """
 import hashlib
@@ -34,6 +35,9 @@ FACEBOOK = "https://www.facebook.com/macchio.imobi"
 CNPJ = "40.033.204/0001-43"
 CREA = "CREA/SC 177418-0"
 CRECI = "CRECI 6174-J"
+# Medição: preencha com o ID do contêiner (ex.: "GTM-XXXXXXX") e rode o build. Vazio = nenhum script de medição.
+GTM_ID = ""
+PRIVACY = "politica-de-privacidade/"
 
 PROJECTS = json.loads((ROOT / "_build/projetos.json").read_text(encoding="utf-8"))
 BY_SLUG = {p["slug"]: p for p in PROJECTS}
@@ -64,8 +68,13 @@ def full_title(p):
     return f"{p['title']} em {p['city']}" if p["city"] else p["title"]
 
 
+def area(p):
+    """Área com espaço que não quebra: o "m²" nunca cai sozinho na linha de baixo."""
+    return p["area"].replace(" ", "\u00a0") if p["area"] else None
+
+
 def meta_line(p):
-    return " · ".join(x for x in (p["type"], city_uf(p), p["area"]) if x)
+    return " · ".join(x for x in (p["type"], city_uf(p), area(p)) if x)
 
 
 def scope_line(p):
@@ -128,6 +137,19 @@ def wa_link(label, msg, track, cls="link-u"):
 
 
 # ---------- layout ----------
+def gtm_head():
+    if not GTM_ID:
+        return '  <!-- Google Tag Manager: preencha GTM_ID em _build/build.py. Os cliques de CTA já vão para o dataLayer (evento "cta_click"). -->\n'
+    return ("  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],"
+            "j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','"
+            + GTM_ID + "');</script>\n")
+
+
+def gtm_body():
+    return (f'\n  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>'
+            if GTM_ID else "")
+
+
 def head(prefix, title, desc, path, og_image, jsonld, preload=""):
     return f"""<!doctype html>
 <html lang="pt-BR" class="no-js">
@@ -155,12 +177,11 @@ def head(prefix, title, desc, path, og_image, jsonld, preload=""):
   <link rel="preload" href="{prefix}assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 {preload}  <link rel="stylesheet" href="{prefix}assets/css/site.css?v={asset_v("assets/css/site.css")}">
   <script src="{prefix}assets/js/site.js?v={asset_v("assets/js/site.js")}" defer></script>
-  <!-- Google Tag Manager / GA4: inserir o snippet aqui. Os cliques de CTA já vão para o dataLayer (evento "cta_click"). -->
-  <script type="application/ld+json">
+{gtm_head()}  <script type="application/ld+json">
 {json.dumps(jsonld, ensure_ascii=False, indent=2)}
   </script>
 </head>
-<body>"""
+<body>{gtm_body()}"""
 
 
 # Menu igual ao do site atual: Início · Sobre a Empresa · Serviços · Portfólio · Contato · Orçamento
@@ -207,7 +228,7 @@ def footer(prefix):
     <div class="wrap">
       <div class="ft-cols">
         <div>
-          <h2 class="label label--light">Macchio</h2>
+          <a class="ft-logo" href="{home}" aria-label="Macchio, página inicial"><svg aria-hidden="true"><use href="#logo"/></svg></a>
           <p class="muted">Engenharia e imobiliária em Rio do Sul/SC.<br>Projetos, obras, financiamento e imóveis.</p>
         </div>
         <div>
@@ -236,10 +257,10 @@ def footer(prefix):
           </ul>
         </div>
       </div>
-      <svg class="ft-logo" aria-hidden="true"><use href="#logo"/></svg>
-      <div class="ft-legal mono">
+      <div class="ft-legal">
         <span>© <span data-year>2026</span> Macchio Engenharia e Negócios Imobiliários Ltda</span>
         <span>CNPJ {CNPJ} · {CREA} · {CRECI}</span>
+        <a href="{prefix}{PRIVACY}">Política de privacidade</a>
       </div>
     </div>
   </footer>
@@ -275,16 +296,16 @@ def pagehead(prefix, label, h1, lead, crumb_items):
 
 
 def cta_band(prefix, title="O que você precisa resolver?", text="Fale com a nossa equipe sobre projeto, obra, financiamento ou compra e venda de imóvel."):
-    bg = img_tag("residencia-n-e-a", "06", prefix, "", "100vw")
     return f"""
-    <section class="cta dark" aria-labelledby="band-title">
-      <div class="cta-bg" aria-hidden="true">{bg}</div>
+    <section class="cta cta--band" aria-labelledby="band-title">
       <div class="wrap cta-in">
-        <span class="label">Orçamento</span>
-        <h2 class="h1" id="band-title">{title}</h2>
-        <p class="cta-lead">{text}</p>
+        <div>
+          <span class="label">Orçamento</span>
+          <h2 class="h2" id="band-title">{title}</h2>
+          <p class="cta-lead">{text}</p>
+        </div>
         <div class="band-actions">
-          {pill("Pedir orçamento", f"{prefix}contato/", "pill--light", "band_orcamento")}
+          {pill("Pedir orçamento", f"{prefix}contato/", "", "band_orcamento")}
           {wa_link("Conversar no WhatsApp", MSG["outro"], "whatsapp_band")}
         </div>
       </div>
@@ -450,11 +471,13 @@ def build_home():
       <figure class="hero-media">{hero_img}<figcaption class="mono"><a href="{purl(hp)}">{e(hp["name"])} · perspectiva 3D</a></figcaption></figure>
       <div class="wrap hero-content">
         <h1 class="hero-title" id="hero-title"><span class="label">Engenharia e imobiliária · Rio do Sul/SC</span><span class="hero-h">Do terreno à chave,</span> <span class="hero-h hero-h--soft">com uma equipe em cada etapa.</span></h1>
-        <p class="hero-sub">Projetos de engenharia e interiores, execução e gerenciamento de obras, financiamento e compra e venda de imóveis. Conte com a Macchio para o processo completo ou para a etapa em que você precisa de apoio.</p>
+        <p class="hero-sub">Projeto, obra, financiamento e compra e venda de imóveis. Contrate o processo completo ou só a etapa de que você precisa.</p>
         <div class="hero-ctas">
-          {pill("Planejar minha construção", "servicos/", "pill--light", "hero_planejar")}
+          {pill("Planejar minha construção", wa("Olá! Quero planejar minha construção com a Macchio e gostaria de conversar com a equipe."), "pill--light", "hero_planejar", whatsapp=True)}
           <a class="link-u" href="portfolio/" data-track="hero_portfolio">Explorar projetos {ic("i-arrow")}</a>
         </div>
+      </div>
+      <div class="wrap hero-more">
         <nav class="hero-intents" aria-label="Encontre o serviço">
           <span class="mono">Encontre o serviço</span>
           <ul>{intents}</ul>
@@ -463,7 +486,7 @@ def build_home():
     </section>
 
     <section class="wrap intro" aria-labelledby="intro-title">
-      <span class="label">Nós somos a Macchio</span>
+      <span class="label intro-label">Nós somos a Macchio</span>
       <h2 class="vh" id="intro-title">Nós somos a Macchio</h2>
       <p class="intro-text">Não somos só imobiliária nem só construtora. A Macchio reúne <strong>engenharia e negócios imobiliários</strong> para acompanhar o processo completo ou apenas a etapa em que você precisa de apoio.</p>
       <a class="link-u intro-link" href="sobre/">Saiba sobre nós {ic("i-arrow")}</a>
@@ -540,7 +563,7 @@ def build_sobre():
           <p class="lead">Fundada por Djonas Roberto Matias, corretor de imóveis e engenheiro civil formado em 2017, com experiência em venda de imóveis, projetos, gerenciamento e execução de obras e financiamentos imobiliários.</p>
           <p>Atendemos as quatro frentes (venda de imóveis, financiamento, projetos e execução de obras) porque acreditamos na facilidade e no diferencial de iniciar e finalizar o processo com a mesma equipe, gerando ainda mais confiança e credibilidade.</p>
           <p>Prezamos por inovação no processo, qualidade nos materiais e na mão de obra, e acreditamos que somente conhecendo a fundo a necessidade de cada cliente conseguimos atender o que ele espera.</p>
-          <p>{pill("Conheça os serviços", "../servicos/", "", "sobre_servicos")}</p>
+          <p class="about-cta">{pill("Conheça os serviços", "../servicos/", "", "sobre_servicos")}</p>
         </div>
       </div>
     </section>
@@ -582,6 +605,21 @@ def build_sobre():
 
 
 # ---------- /servicos/ ----------
+# Imagem de cada serviço: sempre material dos projetos da Macchio, com legenda dizendo o que é.
+SVC_IMG = {"projetos": ("multifamiliar-01", "planta-01"), "obras": ("multifamiliar-03", "04"),
+           "financiamento": ("residencia-s-e-g", "01"), "imoveis": ("residencia-a-e-l", "04")}
+
+
+def svc_figure(k, prefix):
+    slug, file = SVC_IMG[k]
+    p = BY_SLUG[slug]
+    plan = file.startswith("planta")
+    r = next(x for x in p["plans" if plan else "renders"] if x["file"] == file)
+    kind = "Planta humanizada" if plan else "Perspectiva 3D"
+    tag = img_tag(slug, file, prefix, f"{kind} do projeto {p['name']}", "(min-width: 900px) 46vw, 100vw", w=r["w"], h=r["h"])
+    return f'<figure class="svc-media{" is-plan" if plan else ""}">{tag}<figcaption class="badge mono">{kind} · {e(p["name"])}</figcaption></figure>'
+
+
 def build_servicos():
     pre = "../"
     svc = []
@@ -589,6 +627,7 @@ def build_servicos():
         lis = "".join(f"<li>{ic('i-check')}<span>{x}</span></li>" for x in items)
         note_html = f'<p class="svc-note">{note}</p>' if note else ""
         svc.append(f"""          <article class="svc-card" id="servico-{k}" aria-labelledby="svc-{k}">
+            {svc_figure(k, pre)}
             <h2 class="svc-title" id="svc-{k}">{title}</h2>
             <p class="svc-desc">{text}</p>
             <h3 class="label">O que inclui</h3>
@@ -655,15 +694,24 @@ def build_portfolio():
     pre = "../"
     counts = {c: (len(PROJECTS) if c == "all" else sum(p["cat"] == c for p in PROJECTS)) for c, _ in CATS}
     filters = "".join(f'<button type="button" data-filter="{c}" aria-pressed="{"true" if c == "all" else "false"}">{t}<sup>{counts[c]}</sup></button>' for c, t in CATS)
-    cards = "\n".join(project_card(p, pre, CARD_SIZES, heading="h2", eager=(i < 3)) for i, p in enumerate(PROJECTS))
+    cards = [project_card(p, pre, CARD_SIZES, heading="h2", eager=(i < 3)) for i, p in enumerate(PROJECTS)]
+    # Convite no meio da grade. Com 17 projetos, o bloco também completa a última linha (18 itens).
+    cards.insert(8, f"""        <li class="cards-cta">
+          <p class="label">Seu projeto</p>
+          <h2>Gostou de algum destes projetos?</h2>
+          <p>Conte o que você quer construir. A conversa começa pelo WhatsApp, sem compromisso.</p>
+          {pill("Conversar sobre meu projeto", wa(MSG["projetos"]), "", "whatsapp_portfolio_grade", whatsapp=True)}
+        </li>""")
+    cards = "\n".join(cards)
     rows = []
     for i, p in enumerate(PROJECTS):
         src, _, _ = img_src(p["slug"], p["renders"][0]["file"], pre)
         rows.append(f"""        <li class="prow" data-cat="{p["cat"]}" data-preview="{src}">
-          <a href="{pre}{purl(p)}"><span class="mono">{two(i + 1)}</span><span class="prow-t"><strong>{e(p["title"])}</strong><span class="mono">{e(p["name"])}</span></span><span class="mono c-type">{e(p["type"])}</span><span class="mono c-city">{e(city_uf(p) or "")}</span><span class="mono c-area">{e(p["area"] or "—")}</span></a>
+          <a href="{pre}{purl(p)}"><span class="mono">{two(i + 1)}</span><span class="prow-t"><strong>{e(p["title"])}</strong><span class="mono">{e(p["name"])}</span></span><span class="mono c-type">{e(p["type"])}</span><span class="mono c-city">{e(city_uf(p) or "")}</span><span class="mono c-area">{e(area(p) or "—")}</span></a>
         </li>""")
     body = f"""
-  <main id="conteudo" class="dark pidx" data-pidx>
+  <main id="conteudo">
+   <div class="dark pidx" data-pidx>
     <div class="wrap pidx-head">
       {crumbs(pre, [("Portfólio", None)])}
       <span class="label">Portfólio</span>
@@ -685,6 +733,8 @@ def build_portfolio():
 {chr(10).join(rows)}
       </ul>
     </div>
+   </div>
+{cta_band(pre, "Quer um projeto como estes?", "Conte o que você quer construir: terreno, tamanho da casa e prazo. A equipe da Macchio indica o caminho.")}
   </main>"""
     jsonld = graph(
         {"@type": "CollectionPage", "@id": SITE + "portfolio/", "url": SITE + "portfolio/", "name": "Portfólio | Macchio Engenharia",
@@ -723,7 +773,7 @@ def build_project(p):
         src, srcset, full = img_src(slug, r["file"], pre)
         plans.append(f'        <li><button class="gal-item is-plan" type="button" data-lb-item data-full="{full}" aria-label="Ampliar planta humanizada {j}"><img src="{src}" srcset="{srcset}" sizes="(min-width: 900px) 48vw, 100vw" width="{r["w"]}" height="{r["h"]}" loading="lazy" decoding="async" alt="{e(p["name"])}: planta humanizada {j}"></button></li>')
     n_pl = len(p["plans"])
-    dl = [("Tipo", p["type"]), ("Cidade", city_uf(p)), ("Área total", p["area"]), ("Escopo da Macchio", p["scope"]), ("Execução", p["exec"]),
+    dl = [("Tipo", p["type"]), ("Cidade", city_uf(p)), ("Área total", area(p)), ("Escopo da Macchio", p["scope"]), ("Execução", p["exec"]),
           ("Imagens", f"{total} perspectivas 3D" + (f" e {n_pl} planta{'s' if n_pl > 1 else ''} humanizada{'s' if n_pl > 1 else ''}" if n_pl else ""))]
     dl_html = "".join(f'<div><dt class="mono">{k}</dt><dd>{e(v)}</dd></div>' for k, v in dl if v)
     desc = p["desc"]
@@ -742,6 +792,7 @@ def build_project(p):
         <p class="label">{e(p["name"])} · {e(p["type"])}</p>
         <h1 class="h1" id="p-title">{e(full_title(p))}</h1>
         <dl class="phead-meta">{dl_html}</dl>
+        <div class="phead-cta">{pill("Quero um projeto semelhante", wa(msg), "pill--light", "whatsapp_projeto_topo", whatsapp=True)}<a class="link-u" href="#galeria">Ver a galeria {ic("i-arrow")}</a></div>
       </div>
       <figure class="wrap phero">
         <button class="phero-btn" type="button" data-lb-item data-full="{cover_full}" aria-label="Ampliar perspectiva 3D 1 de {total}">{cover_tag(p, pre, "100vw", eager=True)}</button>
@@ -752,7 +803,7 @@ def build_project(p):
       <h2 class="label" id="p-about">Descrição do projeto</h2>
       <div class="pinfo-text">{paras}</div>
     </section>
-    <section class="wrap pgal" aria-label="Imagens do projeto">{gal_html}{plans_html}
+    <section class="wrap pgal" id="galeria" aria-label="Imagens do projeto">{gal_html}{plans_html}
     </section>
     <section class="wrap pcta" aria-labelledby="pcta-title">
       <h2 class="h2" id="pcta-title">Quer um projeto semelhante?</h2>
@@ -812,6 +863,7 @@ def build_contato():
             <div class="field"><label class="mono" for="f-msg">Sua necessidade (opcional)</label><textarea id="f-msg" name="mensagem" rows="3"></textarea></div>
             <p class="form-err" data-form-err role="alert"></p>
             <div><button class="pill pill--light" type="submit">Continuar no WhatsApp<span class="pill-ic" aria-hidden="true">{ic("i-wa")}{ic("i-wa")}</span></button></div>
+            <p class="form-note">O site não armazena o que você escreve aqui: a mensagem vai direto para o seu WhatsApp. <a href="{pre}{PRIVACY}">Política de privacidade</a></p>
             <p class="form-ok" data-form-ok role="status" hidden>Abrimos o WhatsApp com a sua mensagem em uma nova aba. Se ele não abriu, <a data-form-link href="#" target="_blank" rel="noopener">clique aqui</a>.</p>
           </form>
           <ul class="cta-info">
@@ -834,6 +886,39 @@ def build_contato():
                "assets/img/og-macchio.jpg", jsonld, body, current="contato")
 
 
+# ---------- /politica-de-privacidade/ ----------
+def build_privacidade():
+    pre = "../"
+    medicao = ("<h2>Cookies e medição</h2><p>Usamos o Google Tag Manager para medir visitas e cliques nos botões do site. Essas ferramentas podem gravar cookies no seu navegador. "
+               "Você pode bloqueá-los nas configurações do navegador sem perder o acesso às páginas.</p>" if GTM_ID else
+               "<h2>Cookies e medição</h2><p>Hoje o site não usa cookies de publicidade nem ferramentas de medição de audiência. Se isso mudar, esta página será atualizada.</p>")
+    body = f"""
+  <main id="conteudo">{pagehead(pre, "Privacidade", "Política de privacidade", "Como a Macchio trata os dados de quem visita o site e entra em contato.", [("Política de privacidade", None)])}
+    <section class="wrap sec legal">
+      <h2>Quem é responsável</h2>
+      <p>Macchio Engenharia e Negócios Imobiliários Ltda, CNPJ {CNPJ}, com escritório na {ADDRESS}, CEP {CEP}.</p>
+      <h2>Quais dados tratamos</h2>
+      <p>No formulário de contato você informa seu nome, a área de interesse e, se quiser, uma mensagem. Esses dados não ficam armazenados no site: ao enviar, o WhatsApp abre com o texto pronto e só chega até nós se você confirmar o envio por lá.</p>
+      <p>Se você fala com a gente por WhatsApp, telefone ou e-mail, recebemos o seu contato e o que você escrever.</p>
+      <p>Como em qualquer site, o serviço de hospedagem registra dados técnicos do acesso, como endereço IP e tipo de navegador, por segurança.</p>
+      <h2>Para que usamos</h2>
+      <p>Para responder ao seu contato, preparar orçamentos e dar andamento ao serviço que você pediu.</p>
+      <h2>Com quem compartilhamos</h2>
+      <p>Não vendemos dados. O site usa a hospedagem da Vercel, e as conversas passam pelo WhatsApp, que tem a própria política de privacidade.</p>
+      {medicao}
+      <h2>Seus direitos</h2>
+      <p>Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode pedir a confirmação do tratamento, o acesso, a correção ou a exclusão dos seus dados. Escreva para <a class="inline-link" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+    </section>
+  </main>"""
+    jsonld = graph(
+        {"@type": "WebPage", "@id": SITE + PRIVACY, "url": SITE + PRIVACY, "name": "Política de privacidade | Macchio Engenharia", "isPartOf": {"@id": SITE + "#site"}, "about": ORG_REF},
+        breadcrumb([("Início", ""), ("Política de privacidade", PRIVACY)]),
+    )
+    write_page(PRIVACY, pre, "Política de privacidade | Macchio Engenharia",
+               "Como a Macchio Engenharia e Negócios Imobiliários trata os dados de quem visita o site e entra em contato.",
+               "assets/img/og-macchio.jpg", jsonld, body)
+
+
 def make_og(slug, file):
     folder = ROOT / "assets/img/projetos" / slug
     target = folder / "og.jpg"
@@ -845,7 +930,7 @@ def make_og(slug, file):
 
 
 def build_sitemap():
-    urls = [SITE] + [SITE + u for u in ("sobre/", "servicos/", "portfolio/")] + [SITE + purl(p) for p in PROJECTS] + [SITE + "contato/"]
+    urls = [SITE] + [SITE + u for u in ("sobre/", "servicos/", "portfolio/")] + [SITE + purl(p) for p in PROJECTS] + [SITE + "contato/", SITE + PRIVACY]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     xml += "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8")
@@ -862,5 +947,6 @@ if __name__ == "__main__":
     for p in PROJECTS:
         build_project(p)
     build_contato()
+    build_privacidade()
     build_sitemap()
-    print(f"ok: 5 páginas + {len(PROJECTS)} projetos em /portfolio/")
+    print(f"ok: 6 páginas + {len(PROJECTS)} projetos em /portfolio/")
