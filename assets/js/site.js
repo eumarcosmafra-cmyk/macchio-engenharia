@@ -66,6 +66,8 @@
     const cards = $$(".card", grid);
     const rows = $$(".prow", list);
     const status = $("[data-filter-status]", pidx);
+    const invite = $(".cards-cta", grid);
+    const inviteAfter = invite && invite.previousElementSibling;
     const withTransition = (fn) => (document.startViewTransition && !reduced ? document.startViewTransition(fn) : fn());
     const apply = (btn) => {
       const cat = btn.dataset.filter;
@@ -76,7 +78,9 @@
         rows[j].hidden = !show;
         if (show) n++;
       });
-      status.textContent = `${n} projetos exibidos`;
+      // Com filtro, o convite vai para o fim: nunca aparece antes dos projetos.
+      if (invite) cat === "all" ? inviteAfter.after(invite) : grid.append(invite);
+      status.textContent = `${n} ${n === 1 ? "projeto exibido" : "projetos exibidos"}`;
     };
     $$("[data-filter]", pidx).forEach((b) => b.addEventListener("click", () => {
       $$("[data-filter]", pidx).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));

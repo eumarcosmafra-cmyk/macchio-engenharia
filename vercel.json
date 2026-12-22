@@ -64,22 +64,22 @@
     },
     {
       "source": "/projetos/multifamiliar-03",
-      "destination": "/portfolio/residencia-multifamiliar-03/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/multifamiliar-03/",
-      "destination": "/portfolio/residencia-multifamiliar-03/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/interiores-j-e-j",
-      "destination": "/portfolio/interiores-j-e-j/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/interiores-j-e-j/",
-      "destination": "/portfolio/interiores-j-e-j/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
@@ -124,62 +124,142 @@
     },
     {
       "source": "/projetos/interiores-j-e-d",
-      "destination": "/portfolio/interiores-j-e-d/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/interiores-j-e-d/",
-      "destination": "/portfolio/interiores-j-e-d/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/residencia-m-e-l",
-      "destination": "/portfolio/residencia-unifamiliar-m-e-l/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/residencia-m-e-l/",
-      "destination": "/portfolio/residencia-unifamiliar-m-e-l/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/residencia-a-e-l",
-      "destination": "/portfolio/residencia-unifamiliar-a-e-l/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/residencia-a-e-l/",
-      "destination": "/portfolio/residencia-unifamiliar-a-e-l/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/multifamiliar-02",
-      "destination": "/portfolio/residencia-multifamiliar-02/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/multifamiliar-02/",
-      "destination": "/portfolio/residencia-multifamiliar-02/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/multifamiliar-04",
-      "destination": "/portfolio/residencia-multifamiliar-04/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/multifamiliar-04/",
-      "destination": "/portfolio/residencia-multifamiliar-04/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/residencia-n-e-c",
-      "destination": "/portfolio/interiores-n-e-c/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
       "source": "/projetos/residencia-n-e-c/",
-      "destination": "/portfolio/interiores-n-e-c/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/interiores-j-e-j",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/interiores-j-e-j/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/interiores-j-e-d",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/interiores-j-e-d/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-unifamiliar-m-e-l",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-unifamiliar-m-e-l/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-unifamiliar-a-e-l",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-unifamiliar-a-e-l/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-multifamiliar-02",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-multifamiliar-02/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-multifamiliar-03",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-multifamiliar-03/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-multifamiliar-04",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/residencia-multifamiliar-04/",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/interiores-n-e-c",
+      "destination": "/portfolio/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/interiores-n-e-c/",
+      "destination": "/portfolio/",
       "permanent": true
     },
     {
