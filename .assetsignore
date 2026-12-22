@@ -1,0 +1,15 @@
+_build
+_cloudflare
+api
+README.md
+vercel.json
+wrangler.jsonc
+.vercelignore
+.gitignore
+.assetsignore
+.env*
+.dev.vars*
+.git
+.vercel
+.wrangler
+node_modules

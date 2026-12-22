@@ -1,0 +1,15 @@
+# Uma regra por pasta: na Cloudflare, regras sobrepostas somam o mesmo cabeçalho.
+/assets/css/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/img/*
+  Cache-Control: public, max-age=2592000
+/assets/js/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+# Endereço provisório fora do Google; o domínio oficial não é afetado.
+https://:projeto.:conta.workers.dev/*
+  X-Robots-Tag: noindex, nofollow

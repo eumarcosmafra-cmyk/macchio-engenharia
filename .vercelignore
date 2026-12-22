@@ -1,2 +1,6 @@
 _build
 README.md
+_redirects
+_headers
+wrangler.jsonc
+.assetsignore
