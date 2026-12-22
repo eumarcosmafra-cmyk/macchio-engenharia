@@ -895,7 +895,7 @@ def build_privacidade():
     pre = "../"
     medicao = ("<h2>Cookies e medição</h2><p>Usamos o Google Tag Manager para medir visitas e cliques nos botões do site. Essas ferramentas podem gravar cookies no seu navegador. "
                "Você pode bloqueá-los nas configurações do navegador sem perder o acesso às páginas.</p>" if GTM_ID else
-               "<h2>Cookies e medição</h2><p>Hoje o site não usa cookies de publicidade nem ferramentas de medição de audiência. Se isso mudar, esta página será atualizada.</p>")
+               "<h2>Cookies e medição</h2><p>Hoje o site não usa cookies de publicidade. Para contar visitas e medir a velocidade das páginas, usamos o Cloudflare Web Analytics, que, segundo a Cloudflare, não coleta dados pessoais dos visitantes. Se isso mudar, esta página será atualizada.</p>")
     body = f"""
   <main id="conteudo">{pagehead(pre, "Privacidade", "Política de privacidade", "Como a Macchio trata os dados de quem visita o site e entra em contato.", [("Política de privacidade", None)])}
     <section class="wrap sec legal">
