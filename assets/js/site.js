@@ -111,12 +111,14 @@
     const items = $$("[data-lb-item]");
     const img = $("img", lb);
     const count = $("[data-lb-count]", lb);
+    const kind = $("[data-lb-kind]", lb);
     let k = 0;
     const show = (n) => {
       k = (n + items.length) % items.length;
       const it = items[k];
       img.src = it.dataset.full;
       img.alt = $("img", it).alt;
+      if (kind && it.dataset.kind) kind.textContent = it.dataset.kind;
       count.textContent = `Imagem ${k + 1} de ${items.length}`;
     };
     items.forEach((it, j) => it.addEventListener("click", () => { show(j); lb.showModal(); track("galeria_ampliar"); }));

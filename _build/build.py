@@ -41,7 +41,7 @@ PRIVACY = "politica-de-privacidade/"
 
 PROJECTS = json.loads((ROOT / "_build/projetos.json").read_text(encoding="utf-8"))
 BY_SLUG = {p["slug"]: p for p in PROJECTS}
-CATS = [("all", "Todos"), ("unifamiliar", "Residências"), ("multifamiliar", "Multifamiliares"), ("interiores", "Interiores e ampliações")]
+CATS = [("all", "Todos"), ("entregue", "Obras entregues"), ("unifamiliar", "Residências"), ("multifamiliar", "Multifamiliares"), ("interiores", "Interiores e ampliações")]
 # Tipo sem nenhum projeto publicado não vira botão de filtro.
 CATS = [(c, t) for c, t in CATS if c == "all" or any(p["cat"] == c for p in PROJECTS)]
 WORD = (ROOT / "_build/logo-word.path").read_text()
@@ -79,7 +79,35 @@ def meta_line(p):
     return " · ".join(x for x in (p["type"], city_uf(p), area(p)) if x)
 
 
+def delivered(p):
+    """Obra entregue: identificada só pelas iniciais do cliente, com fotos reais e, quando existe, a perspectiva 3D."""
+    return p["cat"] == "entregue"
+
+
+def plural(n, one, many):
+    return f"{n} {one if n == 1 else many}"
+
+
+def join_e(parts):
+    return " e ".join([", ".join(parts[:-1]), parts[-1]] if len(parts) > 1 else parts)
+
+
+def kinds(p):
+    """Conta as imagens de uma obra entregue por tipo, para o texto nunca chamar perspectiva 3D de foto."""
+    n = {k: sum(r["kind"] == k for r in p["renders"]) for k in ("pronta", "etapa", "3d")}
+    return join_e([t for k, t in (("pronta", plural(n["pronta"], "foto da obra pronta", "fotos da obra pronta")),
+                                  ("etapa", plural(n["etapa"], "foto das etapas", "fotos das etapas")),
+                                  ("3d", plural(n["3d"], "perspectiva 3D", "perspectivas 3D"))) if n[k]])
+
+
+KIND_LABEL = {"pronta": "Foto da obra pronta", "etapa": "Foto da etapa da obra", "3d": "Perspectiva 3D"}
+
+
 def scope_line(p):
+    if delivered(p):
+        photos = sum(r["kind"] != "3d" for r in p["renders"])
+        r3d = len(p["renders"]) - photos
+        return join_e([x for x in (plural(photos, "foto", "fotos") if photos else "", plural(r3d, "perspectiva 3D", "perspectivas 3D") if r3d else "") if x])
     return p["scope"] + (" · execução prevista pela Macchio" if p["exec"] else "")
 
 
@@ -91,20 +119,23 @@ def img_src(slug, file, prefix):
     return f"{base}-800.webp", ", ".join(f"{base}-{w}.webp {w}w" for w in widths), f"{base}-{widths[-1]}.webp"
 
 
-def img_tag(slug, file, prefix, alt, sizes, eager=False, vt=None, w=800, h=450):
+def img_tag(slug, file, prefix, alt, sizes, eager=False, vt=None, w=800, h=450, pos=None):
     src, srcset, _ = img_src(slug, file, prefix)
-    style = f' style="view-transition-name: {vt}"' if vt else ""
+    css = "; ".join(x for x in (f"view-transition-name: {vt}" if vt else "", f"object-position: {pos}" if pos else "") if x)
+    style = f' style="{css}"' if css else ""
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     return f'<img src="{src}" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}" {load} decoding="async" alt="{e(alt)}"{style}>'
 
 
 def cover_alt(p):
+    if delivered(p):
+        return f"{KIND_LABEL[p['renders'][0]['kind']]}, {p['title']}: {p['cover_alt'][0].lower()}{p['cover_alt'][1:]}"
     return f"Perspectiva 3D do projeto {p['name']}: {p['cover_alt'][0].lower()}{p['cover_alt'][1:]}"
 
 
 def cover_tag(p, prefix, sizes, eager=False, vt=True):
     c = p["renders"][0]
-    return img_tag(p["slug"], c["file"], prefix, cover_alt(p), sizes, eager=eager, vt=f"p-{p['slug']}" if vt else None, w=c["w"], h=c["h"])
+    return img_tag(p["slug"], c["file"], prefix, cover_alt(p), sizes, eager=eager, vt=f"p-{p['slug']}" if vt else None, w=c["w"], h=c["h"], pos=p.get("cover_pos"))
 
 
 # ---------- ícones ----------
@@ -315,10 +346,14 @@ def cta_band(prefix, title="O que você precisa resolver?", text="Fale com a nos
 
 
 # ---------- componentes ----------
+def badge(p):
+    return "Foto da obra" if delivered(p) and p["renders"][0]["kind"] == "pronta" else "Perspectiva 3D"
+
+
 def project_card(p, prefix, sizes, heading="h3", eager=False):
     return f"""        <li class="card" data-cat="{p["cat"]}">
           <a class="card-link" href="{prefix}{purl(p)}" data-cursor="Ver projeto">
-            <div class="card-media">{cover_tag(p, prefix, sizes, eager=eager)}<span class="badge mono">Perspectiva 3D</span></div>
+            <div class="card-media">{cover_tag(p, prefix, sizes, eager=eager)}<span class="badge mono">{badge(p)}</span></div>
             <div class="card-body">
               <{heading} class="card-title">{e(p["title"])}</{heading}>
               <p class="card-name">{e(p["name"])}</p>
@@ -385,7 +420,7 @@ FAQ = [
     ("A Macchio é imobiliária ou construtora?",
      f"As duas. Somos imobiliária ({CRECI}) e empresa de engenharia ({CREA}): elaboramos projetos, executamos ou gerenciamos obras, orientamos o financiamento e intermediamos a compra e venda de imóveis. Você pode contratar um serviço isolado ou o processo completo."),
     ("As imagens do portfólio são fotos de obras prontas?",
-     "Não. As imagens do portfólio são perspectivas 3D (renderizações) dos projetos desenvolvidos pela Macchio. Quando a execução também é prevista pela Macchio, isso está indicado na página do projeto."),
+     "Depende da imagem, e cada uma traz a identificação. As obras entregues têm fotos reais da casa pronta e das etapas, quando disponíveis. Os demais projetos aparecem em perspectivas 3D (renderizações). Quando a execução também é prevista pela Macchio, isso está indicado na página do projeto."),
     ("Vocês ajudam a conseguir o financiamento imobiliário?",
      "Orientamos e acompanhamos o processo de financiamento junto às instituições financeiras, para que ele seja mais ágil e menos burocrático. A aprovação do crédito e as condições são definidas pela instituição financeira."),
     ("Qual a diferença entre execução e gerenciamento de obra?",
@@ -506,7 +541,7 @@ def build_home():
           <span class="label">Portfólio</span>
           <h2 class="h2" id="work-title">Projetos desenvolvidos</h2>
           <div class="sec-aside">
-            <p class="muted">Residências e sobrados geminados projetados pela Macchio. As imagens são perspectivas 3D (renderizações) dos projetos, não fotos de obras concluídas.</p>
+            <p class="muted">Residências e sobrados geminados projetados pela Macchio. As imagens são perspectivas 3D (renderizações) dos projetos, não fotos de obras concluídas. As fotos de obras entregues estão no portfólio completo.</p>
           </div>
         </div>
         <ul class="cards">
@@ -720,7 +755,7 @@ def build_portfolio():
       {crumbs(pre, [("Portfólio", None)])}
       <span class="label">Portfólio</span>
       <h1 class="h1">Portfólio<sup>{len(PROJECTS)}</sup></h1>
-      <p>A Macchio elabora projetos técnicos residenciais, comerciais e industriais, conforme as normas e os requisitos exigidos. Aqui estão residências e sobrados geminados projetados em Rio do Sul e Aurora/SC. As imagens são perspectivas 3D (renderizações) dos projetos.</p>
+      <p>A Macchio elabora projetos técnicos residenciais, comerciais e industriais, conforme as normas e os requisitos exigidos. Aqui estão obras entregues e projetos de residências e sobrados geminados. Cada imagem indica se é foto da obra ou perspectiva 3D (renderização).</p>
     </div>
     <div class="pidx-bar">
       <div class="wrap pidx-bar-in">
@@ -747,7 +782,7 @@ def build_portfolio():
         breadcrumb([("Início", ""), ("Portfólio", "portfolio/")]),
     )
     write_page("portfolio/", pre, "Portfólio | Projetos de casas e sobrados em Rio do Sul/SC | Macchio",
-               f"Portfólio Macchio: {len(PROJECTS)} projetos de residências e sobrados geminados em Rio do Sul e Aurora/SC, com perspectivas 3D, área e programa de cada projeto.",
+               f"Portfólio da Macchio Engenharia, de Rio do Sul/SC: {sum(map(delivered, PROJECTS))} obras entregues e {len(PROJECTS) - sum(map(delivered, PROJECTS))} projetos de residências e sobrados geminados, com fotos e perspectivas 3D.",
                "assets/img/og-macchio.jpg", jsonld, body, current="portfolio")
 
 
@@ -755,9 +790,30 @@ def build_portfolio():
 def related(p, n=3):
     same = [x for x in PROJECTS if x["cat"] == p["cat"] and x["slug"] != p["slug"]]
     others = [x for x in PROJECTS if x["cat"] != p["cat"]]
-    i = PROJECTS.index(p)
+    i = [x for x in PROJECTS if delivered(x) == delivered(p)].index(p)
     same = same[i % len(same):] + same[:i % len(same)] if same else []
     return (same + others)[:n]
+
+
+def delivered_gallery(p, pre):
+    """Galeria da obra entregue em blocos: obra pronta, etapas e projeto em 3D. A capa já aparece no topo da página."""
+    total = len(p["renders"])
+    out = []
+    for kind, heading in (("pronta", "Obra pronta"), ("etapa", "Etapas da obra"), ("3d", "Projeto · perspectivas 3D")):
+        group = [(j, r) for j, r in enumerate(p["renders"], 1) if r["kind"] == kind and j > 1]
+        if not group:
+            continue
+        if kind == "3d" and len(group) == 1:
+            heading = "Projeto · perspectiva 3D"
+        lis = []
+        for n, (j, r) in enumerate(group):
+            src, srcset, full = img_src(p["slug"], r["file"], pre)
+            wide = len(group) % 2 == 1 and n == 0
+            cls = " is-wide" if wide else (" is-photo" if kind != "3d" else "")
+            label = "foto" if kind != "3d" else "perspectiva 3D"
+            lis.append(f'        <li><button class="gal-item{cls}" type="button" data-lb-item data-full="{full}" data-kind="{KIND_LABEL[kind]}" aria-label="Ampliar {label} {j} de {total}"><img src="{src}" srcset="{srcset}" sizes="(min-width: 900px) {"96vw" if wide else "48vw"}, 100vw" width="{r["w"]}" height="{r["h"]}" loading="lazy" decoding="async" alt="{KIND_LABEL[kind]}: {e(r["alt"][0].lower() + r["alt"][1:])}"></button></li>')
+        out.append(f'\n      <h2 class="label gal-h">{heading}</h2>\n      <ul class="gal">\n{chr(10).join(lis)}\n      </ul>')
+    return "".join(out)
 
 
 def build_project(p):
@@ -772,6 +828,8 @@ def build_project(p):
         src, srcset, full = img_src(slug, r["file"], pre)
         wide = " is-wide" if (len(rest) % 2 == 1 and j == 2) else ""
         gal.append(f'        <li><button class="gal-item{wide}" type="button" data-lb-item data-full="{full}" aria-label="Ampliar perspectiva 3D {j} de {total}"><img src="{src}" srcset="{srcset}" sizes="(min-width: 900px) {"96vw" if wide else "48vw"}, 100vw" width="{r["w"]}" height="{r["h"]}" loading="lazy" decoding="async" alt="{e(p["name"])}: perspectiva 3D {j} de {total}"></button></li>')
+    if delivered(p):
+        gal = []
     plans = []
     for j, r in enumerate(p["plans"], 1):
         src, srcset, full = img_src(slug, r["file"], pre)
@@ -779,6 +837,8 @@ def build_project(p):
     n_pl = len(p["plans"])
     dl = [("Tipo", p["type"]), ("Cidade", city_uf(p)), ("Área total", area(p)), ("Escopo da Macchio", p["scope"]), ("Execução", p["exec"]),
           ("Imagens", f"{total} perspectivas 3D" + (f" e {n_pl} planta{'s' if n_pl > 1 else ''} humanizada{'s' if n_pl > 1 else ''}" if n_pl else ""))]
+    if delivered(p):
+        dl = [("Tipo", p["type"]), ("Cidade", city_uf(p)), ("Área total", area(p)), ("Situação", "Obra entregue"), ("Imagens", kinds(p))]
     dl_html = "".join(f'<div><dt class="mono">{k}</dt><dd>{e(v)}</dd></div>' for k, v in dl if v)
     desc = p["desc"]
     paras = "".join(f"<p>{e(x)}</p>" for x in desc)
@@ -787,29 +847,43 @@ def build_project(p):
     msg = f"Olá! Vi o projeto {p['name']} ({p['title']}) no site da Macchio e gostaria de solicitar um projeto semelhante."
     rel = "\n".join(project_card(x, pre, CARD_SIZES) for x in related(p))
     gal_html = (f'\n      <h2 class="label gal-h">Galeria · perspectivas 3D</h2>\n      <ul class="gal">\n{chr(10).join(gal)}\n      </ul>' if gal else "")
+    if delivered(p):
+        gal_html = delivered_gallery(p, pre)
+        msg = f"Olá! Vi a {p['title']} no site da Macchio e gostaria de conversar sobre um projeto semelhante."
+    is_photo = delivered(p) and cover["kind"] == "pronta"
+    what = "foto" if is_photo else "perspectiva 3D"
+    crumb = p["title"] if delivered(p) else p["name"]
+    if is_photo:
+        caption = f"Foto da obra pronta · imagem 1 de {total}."
+    elif delivered(p):
+        caption = f"Perspectiva 3D · imagem 1 de {total}. As imagens desta página são renderizações do projeto, não fotos da obra."
+    else:
+        caption = f"Perspectiva 3D · imagem 1 de {total}. As imagens deste projeto são renderizações, não fotos da obra."
+    gal_link = f'<a class="link-u" href="#galeria">Ver a galeria {ic("i-arrow")}</a>' if gal_html or plans else ""
+    gal_attrs = ' id="galeria" aria-label="Imagens do projeto"'
     plans_html = (f'\n      <h2 class="label gal-h">Plantas humanizadas</h2>\n      <ul class="gal gal--plans">\n{chr(10).join(plans)}\n      </ul>' if plans else "")
     body = f"""
   <main id="conteudo">
     <section class="phead dark" aria-labelledby="p-title">
       <div class="wrap">
-        {crumbs(pre, [("Portfólio", "../"), (p["name"], None)])}
+        {crumbs(pre, [("Portfólio", "../"), (crumb, None)])}
         <p class="label">{e(p["name"])} · {e(p["type"])}</p>
         <h1 class="h1" id="p-title">{e(full_title(p))}</h1>
         <dl class="phead-meta">{dl_html}</dl>
-        <div class="phead-cta">{pill("Quero um projeto semelhante", wa(msg), "pill--light", "whatsapp_projeto_topo", whatsapp=True)}<a class="link-u" href="#galeria">Ver a galeria {ic("i-arrow")}</a></div>
+        <div class="phead-cta">{pill("Quero um projeto semelhante", wa(msg), "pill--light", "whatsapp_projeto_topo", whatsapp=True)}{gal_link}</div>
       </div>
       <figure class="wrap phero">
-        <button class="phero-btn" type="button" data-lb-item data-full="{cover_full}" aria-label="Ampliar perspectiva 3D 1 de {total}">{cover_tag(p, pre, "100vw", eager=True)}</button>
-        <figcaption class="mono">Perspectiva 3D · imagem 1 de {total}. As imagens deste projeto são renderizações, não fotos da obra.</figcaption>
+        <button class="phero-btn" type="button" data-lb-item data-full="{cover_full}" data-kind="{KIND_LABEL[cover["kind"]] if delivered(p) else "Perspectiva 3D"}" aria-label="Ampliar {what} 1 de {total}">{cover_tag(p, pre, "100vw", eager=True)}</button>
+        <figcaption class="mono">{caption}</figcaption>
       </figure>
     </section>
     <section class="wrap pinfo" aria-labelledby="p-about">
-      <h2 class="label" id="p-about">Descrição do projeto</h2>
+      <h2 class="label" id="p-about">{"Sobre a obra" if delivered(p) else "Descrição do projeto"}</h2>
       <div class="pinfo-text">{paras}</div>
     </section>
-    <section class="wrap pgal" id="galeria" aria-label="Imagens do projeto">{gal_html}{plans_html}
+{f"""    <section class="wrap pgal"{gal_attrs}>{gal_html}{plans_html}
     </section>
-    <section class="wrap pcta" aria-labelledby="pcta-title">
+""" if gal_html or plans_html else ""}    <section class="wrap pcta" aria-labelledby="pcta-title">
       <h2 class="h2" id="pcta-title">Quer um projeto semelhante?</h2>
       <div class="pcta-actions">
         {pill("Solicitar um projeto semelhante", wa(msg), "", "whatsapp_projeto_semelhante", whatsapp=True)}
@@ -818,7 +892,7 @@ def build_project(p):
     </section>
     <section class="sec dark related" aria-labelledby="rel-title">
       <div class="wrap">
-        <div class="sec-head sec-head--row"><h2 class="h2" id="rel-title">Projetos relacionados</h2><a class="link-u" href="../">Ver todo o portfólio {ic("i-arrow")}</a></div>
+        <div class="sec-head sec-head--row"><h2 class="h2" id="rel-title">{"Outras obras entregues" if delivered(p) else "Projetos relacionados"}</h2><a class="link-u" href="../">Ver todo o portfólio {ic("i-arrow")}</a></div>
         <ul class="cards">
 {rel}
         </ul>
@@ -826,7 +900,7 @@ def build_project(p):
     </section>
   </main>
   <dialog class="lb" data-lb aria-label="Imagem ampliada">
-    <div class="lb-top"><span class="mono">{e(p["name"])} · perspectiva 3D</span><button class="circ" type="button" data-lb-close aria-label="Fechar">{ic("i-close")}</button></div>
+    <div class="lb-top"><span class="mono">{e(crumb)} · <span data-lb-kind>Perspectiva 3D</span></span><button class="circ" type="button" data-lb-close aria-label="Fechar">{ic("i-close")}</button></div>
     <figure class="lb-fig"><img alt=""></figure>
     <div class="lb-bot"><span class="mono" data-lb-count aria-live="polite"></span><div class="lb-nav"><button class="circ" type="button" data-lb-prev aria-label="Imagem anterior">{ic("i-prev")}</button><button class="circ" type="button" data-lb-next aria-label="Próxima imagem">{ic("i-arrow")}</button></div></div>
   </dialog>"""
@@ -835,12 +909,16 @@ def build_project(p):
         {"@type": "CreativeWork", "@id": SITE + url, "url": SITE + url, "name": full_title(p), "alternateName": p["name"], "genre": p["type"],
          "description": " ".join(desc), "image": [SITE + img_src(slug, cover["file"], "")[2]], "inLanguage": "pt-BR", "creator": ORG_REF,
          **({"locationCreated": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": p["city"], "addressRegion": "SC", "addressCountry": "BR"}}} if p["city"] else {})},
-        breadcrumb([("Início", ""), ("Portfólio", "portfolio/"), (p["name"], url)]),
+        breadcrumb([("Início", ""), ("Portfólio", "portfolio/"), (crumb, url)]),
     )
     meta_desc = (f"{full_title(p)}/SC" + (f", {p['area']}" if p["area"] else "") + f". {p['type']} projetada pela Macchio Engenharia ({p['name']}), com {total} perspectivas 3D"
                  + (" e plantas humanizadas" if p["plans"] else "") + ".")
+    title = f"{full_title(p)}/SC · {p['name']} | Macchio Engenharia"
+    if delivered(p):
+        title = f"{p['title']} · {p['name']} | Macchio Engenharia"
+        meta_desc = f"{p['title']}: {p['desc'][0][0].lower()}{p['desc'][0][1:]} Veja {kinds(p)}. Macchio Engenharia, Rio do Sul/SC."
     make_og(slug, cover["file"])
-    write_page(url, pre, f"{full_title(p)}/SC · {p['name']} | Macchio Engenharia", meta_desc,
+    write_page(url, pre, title, meta_desc,
                f"assets/img/projetos/{slug}/og.jpg", jsonld, body, current="portfolio", preload=preload)
 
 

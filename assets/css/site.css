@@ -551,6 +551,7 @@ svg { flex: none; }
 @media (min-width: 900px) { .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gal li:has(.is-wide) { grid-column: 1 / -1; } }
 .gal-item { display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: var(--gray-50); cursor: zoom-in; }
 .gal-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .8s var(--ease); }
+.gal-item.is-photo img { aspect-ratio: 4 / 3; }
 .gal-item:hover img { transform: scale(1.02); }
 .gal-item.is-plan { border: 1px solid var(--line); background: var(--white); }
 .gal-item.is-plan img { aspect-ratio: 4 / 3; object-fit: contain; }

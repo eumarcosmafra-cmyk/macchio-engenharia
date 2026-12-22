@@ -13,7 +13,7 @@ Redesign do site https://macchioengenharia.com.br/ (WordPress 6.1 + Elementor) c
 | `/` | Hero com posicionamento, 2 CTAs e atalhos por serviço · "Nós somos a Macchio" + registros (link para Sobre) · grade com 6 projetos (link para Portfólio) · resumo dos 4 serviços (link para Serviços) · 3 depoimentos · faixa de orçamento |
 | `/sobre/` | "Nós somos a Macchio" · história e fundador · missão, visão e valores (texto do site atual) · dados da empresa · faixa de orçamento |
 | `/servicos/` | "Nossos serviços" · 4 cards (o que inclui + WhatsApp próprio + formulário já com o serviço escolhido) · etapas do atendimento · FAQ · faixa de orçamento |
-| `/portfolio/` | 9 projetos em grade uniforme ou lista; filtro por tipo |
+| `/portfolio/` | 9 obras entregues e 9 projetos em grade uniforme ou lista; filtro por tipo |
 | `/portfolio/<slug original>/` | As 9 páginas de projeto, com os slugs do site atual (inclusive `https-macchioengenharia-com-br-portfolio-residencia-unifamiliar-n-e-a`, mantido para não quebrar a URL indexada). Título descritivo + nome original, ficha técnica, descrição, galeria, plantas, CTA e relacionados |
 | `/contato/` | "O que você precisa resolver?" · formulário que abre o WhatsApp com a mensagem pronta (aceita `?interesse=projetos\|obras\|financiamento\|imoveis\|regularizacao`) · canais de contato |
 
@@ -23,8 +23,9 @@ Menu igual ao atual: Início · Sobre a empresa · Serviços · Portfólio · Co
 
 ## Regras de conteúdo aplicadas
 
-- **Render × obra:** todas as imagens do portfólio são perspectivas 3D. Isso aparece no selo de cada card, na legenda da imagem principal, no texto das seções e no FAQ.
-- **Escopo:** "Projeto" para todas as obras. "Execução: prevista pela Macchio" só nas 2 publicadas em que o site atual diz "a execução dessa obra também será da Macchio" (P e R e Multifamiliar 01). Nenhuma obra é apresentada como executada.
+- **Render × obra:** cada imagem é identificada como foto da obra ou perspectiva 3D, no selo do card, na legenda, nos títulos da galeria e na imagem ampliada. Nas obras entregues, o tipo vem do campo `kind` (`pronta`, `etapa` ou `3d`) em `projetos.json`. A F.G. só tem perspectivas 3D: faltam fotos da obra pronta.
+- **Obras entregues (`/portfolio/obra-entregue-<iniciais>/`):** o cliente aparece só pelas iniciais, inclusive nos nomes de arquivo. Não publicar nome, endereço, placa de veículo nem os metadados das fotos (localização). Cidade e área ficam em branco até a Macchio confirmar.
+- **Escopo:** "Projeto" para todas as obras. "Execução: prevista pela Macchio" só nas 2 publicadas em que o site atual diz "a execução dessa obra também será da Macchio" (P e R e Multifamiliar 01). Só as obras entregues têm a situação "Obra entregue".
 - **Títulos descritivos** (ex.: "Chalé com mezanino e vista panorâmica em Aurora") tirados da descrição real de cada obra. O nome original (ex.: "Residência P e R") aparece logo abaixo.
 - **Financiamento:** sem promessa de aprovação. Há um aviso de que crédito, condições e prazos dependem da instituição financeira.
 - **WhatsApp contextual:** cada serviço e cada obra abre o WhatsApp com uma mensagem própria. O formulário monta a mensagem a partir da área escolhida e informa o que acontece depois do envio.

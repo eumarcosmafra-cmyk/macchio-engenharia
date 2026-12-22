@@ -1,5 +1,451 @@
 [
  {
+  "slug": "obra-entregue-n",
+  "old_slug": "obra-entregue-n",
+  "name": "Casa térrea com telhado aparente",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa térrea com telhado aparente, garagem coberta integrada à fachada, porta e janelas brancas."
+  ],
+  "cover_alt": "Casa térrea pronta, com telhado cinza, garagem coberta e gradil branco",
+  "cover_pos": "50% 60%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Casa térrea pronta, com telhado cinza, garagem coberta e gradil branco"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Terreno limpo antes do início da obra"
+   },
+   {
+    "file": "03",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Vista aérea da base concretada e do início das paredes"
+   },
+   {
+    "file": "04",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Paredes erguidas e laje escorada"
+   },
+   {
+    "file": "05",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Casa coberta, em fase de reboco"
+   },
+   {
+    "file": "06",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Casa térrea com garagem coberta e caminho de placas no jardim"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue N.",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-j",
+  "old_slug": "obra-entregue-j",
+  "name": "Casa térrea com varanda em madeira",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa térrea com telhado em duas águas, beirais e varanda de entrada em madeira, em dois tons de cinza."
+  ],
+  "cover_alt": "Casa pronta, com varanda em madeira, gramado e acesso lateral",
+  "cover_pos": "50% 55%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Casa pronta, com varanda em madeira, gramado e acesso lateral"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Frente da casa pronta, com gradil preto e porta de madeira"
+   },
+   {
+    "file": "03",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Base concretada e início das paredes"
+   },
+   {
+    "file": "04",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Paredes erguidas, com vãos de portas e janelas"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue J.",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-d",
+  "old_slug": "obra-entregue-d",
+  "name": "Casa térrea com janela alta na sala",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa térrea com janela alta na sala, porta de madeira e painel revestido em tons de marrom na fachada."
+  ],
+  "cover_alt": "Casa pronta, branca, com janela alta, porta de madeira e painel em tons de marrom",
+  "cover_pos": "50% 12%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Casa pronta, branca, com janela alta, porta de madeira e painel em tons de marrom"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Terreno antes do início da obra"
+   },
+   {
+    "file": "03",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Base da casa concretada"
+   },
+   {
+    "file": "04",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Primeiras fiadas das paredes"
+   },
+   {
+    "file": "05",
+    "w": 800,
+    "h": 667,
+    "kind": "etapa",
+    "alt": "Casa rebocada, com o painel da fachada já revestido"
+   },
+   {
+    "file": "06",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Casa térrea com painel revestido e acesso de veículos"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue D.",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-a-01",
+  "old_slug": "obra-entregue-a-01",
+  "name": "Casa térrea com moldura na fachada",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa térrea com volume em moldura na fachada, coluna revestida, porta de madeira e acesso lateral para veículos."
+  ],
+  "cover_alt": "Casa térrea pronta, com coluna revestida, porta de madeira e gramado",
+  "cover_pos": "50% 55%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Casa térrea pronta, com coluna revestida, porta de madeira e gramado"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Vista de cima das paredes no início da alvenaria"
+   },
+   {
+    "file": "03",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Paredes de tijolo em construção"
+   },
+   {
+    "file": "04",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Casa pintada, antes do acabamento do terreno"
+   },
+   {
+    "file": "05",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Casa térrea com jardim frontal e carro na entrada lateral"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue A. 01",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-a-02",
+  "old_slug": "obra-entregue-a-02",
+  "name": "Casa com janela alta e pórtico na entrada",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa com janela alta na sala, marquise na fachada e pórtico revestido na entrada."
+  ],
+  "cover_alt": "Casa pronta, com janela alta, porta preta e pórtico revestido",
+  "cover_pos": "50% 15%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Casa pronta, com janela alta, porta preta e pórtico revestido"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 750,
+    "kind": "etapa",
+    "alt": "Vista aérea do início das paredes"
+   },
+   {
+    "file": "03",
+    "w": 800,
+    "h": 600,
+    "kind": "etapa",
+    "alt": "Estrutura e laje escoradas"
+   },
+   {
+    "file": "04",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Fachada iluminada à noite, com volume de madeira na entrada"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue A. 02",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-f",
+  "old_slug": "obra-entregue-f",
+  "name": "Casa com garagem coberta e painel escuro",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa com garagem coberta, porta preta e painel escuro com veios claros na fachada."
+  ],
+  "cover_alt": "Casa pronta, com garagem coberta, painel escuro e gramado",
+  "cover_pos": "50% 10%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Casa pronta, com garagem coberta, painel escuro e gramado"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Detalhe da entrada, com porta preta e painel escuro"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue F.",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-l",
+  "old_slug": "obra-entregue-l",
+  "name": "Sobrado com pergolado e janela alta",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa de dois pavimentos com pergolado, garagem coberta, janela alta e faixas revestidas em tom escuro."
+  ],
+  "cover_alt": "Sobrado pronto, com portão e gradil pretos, pergolado e janela alta",
+  "cover_pos": "50% 15%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 607,
+    "kind": "pronta",
+    "alt": "Sobrado pronto, com portão e gradil pretos, pergolado e janela alta"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 446,
+    "kind": "3d",
+    "alt": "Sobrado com garagem coberta e pergolado no pavimento superior"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue L.",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-t",
+  "old_slug": "obra-entregue-t",
+  "name": "Casa com garagem coberta e janela alta",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa com garagem coberta, janela alta na sala, porta preta e acesso em placas de concreto."
+  ],
+  "cover_alt": "Casa pronta, em tons de cinza, com garagem coberta e janela alta",
+  "cover_pos": "50% 40%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 600,
+    "kind": "pronta",
+    "alt": "Casa pronta, em tons de cinza, com garagem coberta e janela alta"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue T.",
+  "exec": null
+ },
+ {
+  "slug": "obra-entregue-f-g",
+  "old_slug": "obra-entregue-f-g",
+  "name": "Casa com piscina e área gourmet",
+  "cat": "entregue",
+  "type": "Residência unifamiliar",
+  "city": null,
+  "area": null,
+  "scope": "Obra entregue",
+  "desc": [
+   "Casa com garagem coberta, painel escuro com veios claros na fachada, área gourmet com churrasqueira e piscina com cascata."
+  ],
+  "cover_alt": "Fachada com garagem coberta, porta preta e painel escuro",
+  "cover_pos": "0% 50%",
+  "renders": [
+   {
+    "file": "01",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Fachada com garagem coberta, porta preta e painel escuro"
+   },
+   {
+    "file": "02",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Entrada da casa com painel escuro e janela alta"
+   },
+   {
+    "file": "03",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Frente com portão claro e jardim no muro"
+   },
+   {
+    "file": "04",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Garagem coberta com iluminação linear no teto"
+   },
+   {
+    "file": "05",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Área gourmet com churrasqueira, mesa e sinuca"
+   },
+   {
+    "file": "06",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Piscina com cascata e iluminação no muro"
+   },
+   {
+    "file": "07",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Piscina vista da área externa da casa"
+   },
+   {
+    "file": "08",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Piscina com jardim vertical e deck de madeira"
+   }
+  ],
+  "plans": [],
+  "title": "Obra Entregue F.G.",
+  "exec": null
+ },
+ {
   "slug": "residencia-a-e-d",
   "old_slug": "residencia-unifamiliar-a-e-d",
   "name": "Residência A e D",
