@@ -490,6 +490,8 @@ svg { flex: none; }
 .cards-cta .label { margin: 0 0 1rem; color: var(--gray-500); }
 .cards-cta h2 { margin-bottom: .75rem; font-size: clamp(1.625rem, 2.2vw, 2.125rem); line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
 .cards-cta p:not(.label) { margin-bottom: 1.5rem; color: var(--gray-500); }
+@media (min-width: 640px) { .cards-cta.is-row { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .cards-cta { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--gap); } .cards-cta p:not(.label) { margin-bottom: 0; } .cards-cta .pill { flex: none; } }
 .dark .cards-cta :focus-visible { outline-color: var(--black); }
 .cards--index[hidden], .plist[hidden] { display: none; }
 

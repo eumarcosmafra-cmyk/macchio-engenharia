@@ -6,23 +6,25 @@ Redesign do site https://macchioengenharia.com.br/ (WordPress 6.1 + Elementor) c
 - A v3 aplicou o "Plano de melhorias UX/UI" enviado em 29/10/2026.
 - A v4 mantém **exatamente as mesmas URLs do site atual**: cada página existente tem a sua própria página, com os mesmos slugs.
 
-## Estrutura (idêntica ao sitemap do WordPress: 22 URLs)
+## Estrutura (mesmas URLs do sitemap do WordPress, menos os projetos removidos)
 
 | URL | Conteúdo |
 |---|---|
 | `/` | Hero com posicionamento, 2 CTAs e atalhos por serviço · "Nós somos a Macchio" + registros (link para Sobre) · grade com 6 projetos (link para Portfólio) · resumo dos 4 serviços (link para Serviços) · 3 depoimentos · faixa de orçamento |
 | `/sobre/` | "Nós somos a Macchio" · história e fundador · missão, visão e valores (texto do site atual) · dados da empresa · faixa de orçamento |
 | `/servicos/` | "Nossos serviços" · 4 cards (o que inclui + WhatsApp próprio + formulário já com o serviço escolhido) · etapas do atendimento · FAQ · faixa de orçamento |
-| `/portfolio/` | 17 projetos em grade uniforme ou lista; filtro por tipo |
-| `/portfolio/<slug original>/` | As 17 páginas de projeto, com os slugs do site atual (inclusive `https-macchioengenharia-com-br-portfolio-residencia-unifamiliar-n-e-a`, mantido para não quebrar a URL indexada). Título descritivo + nome original, ficha técnica, descrição, galeria, plantas, CTA e relacionados |
+| `/portfolio/` | 9 projetos em grade uniforme ou lista; filtro por tipo |
+| `/portfolio/<slug original>/` | As 9 páginas de projeto, com os slugs do site atual (inclusive `https-macchioengenharia-com-br-portfolio-residencia-unifamiliar-n-e-a`, mantido para não quebrar a URL indexada). Título descritivo + nome original, ficha técnica, descrição, galeria, plantas, CTA e relacionados |
 | `/contato/` | "O que você precisa resolver?" · formulário que abre o WhatsApp com a mensagem pronta (aceita `?interesse=projetos\|obras\|financiamento\|imoveis\|regularizacao`) · canais de contato |
 
 Menu igual ao atual: Início · Sobre a empresa · Serviços · Portfólio · Contato · botão **Orçamento** (para `/contato/`).
 
+**Removidos a pedido da Macchio em 22/12/2026:** Interiores J e J, Interiores J e D, Residências M e L, A e L e N e C, Multifamiliares 02, 03 e 04. As URLs antigas redirecionam (301) para `/portfolio/`; os dados e imagens continuam no histórico do Git. Para voltar a exibir, restaure a pasta de imagens e o item em `projetos.json` e apague o redirecionamento.
+
 ## Regras de conteúdo aplicadas
 
 - **Render × obra:** todas as imagens do portfólio são perspectivas 3D. Isso aparece no selo de cada card, na legenda da imagem principal, no texto das seções e no FAQ.
-- **Escopo:** "Projeto" para todas as obras. "Execução: prevista pela Macchio" só nas 4 em que o site atual diz "a execução dessa obra também será da Macchio" (P e R, Multifamiliar 01, 02 e 03). Nenhuma obra é apresentada como executada.
+- **Escopo:** "Projeto" para todas as obras. "Execução: prevista pela Macchio" só nas 2 publicadas em que o site atual diz "a execução dessa obra também será da Macchio" (P e R e Multifamiliar 01). Nenhuma obra é apresentada como executada.
 - **Títulos descritivos** (ex.: "Chalé com mezanino e vista panorâmica em Aurora") tirados da descrição real de cada obra. O nome original (ex.: "Residência P e R") aparece logo abaixo.
 - **Financiamento:** sem promessa de aprovação. Há um aviso de que crédito, condições e prazos dependem da instituição financeira.
 - **WhatsApp contextual:** cada serviço e cada obra abre o WhatsApp com uma mensagem própria. O formulário monta a mensagem a partir da área escolhida e informa o que acontece depois do envio.
@@ -54,9 +56,9 @@ Testado: rastreamento completo pelos links internos (as 22 páginas são alcanç
 
 1. **Serviços:** confirmar as entregas listadas em cada card. Saíram do site atual e dos depoimentos: tipos de projeto, regularização, ampliação, execução × gerenciamento, reuniões de acompanhamento, intermediação, busca de terrenos e apoio burocrático.
 2. **Prioridade comercial:** qual serviço destacar primeiro. Hoje a ordem é Projetos → Obras → Financiamento → Imóveis.
-3. **Execução das 4 obras "previstas":** se foram executadas, trocar para "Obra executada" e, se possível, incluir fotos reais da obra pronta.
-4. **Títulos descritivos:** revisar os 17 títulos em `_build/projetos.json`.
-5. **Cidade da F e M** ("Autora" no site atual, corrigido para Aurora/SC), **N e C** (publicada como residência) e **J e D** (ampliação e interiores).
+3. **Execução das 2 obras "previstas":** se foram executadas, trocar para "Obra executada" e, se possível, incluir fotos reais da obra pronta.
+4. **Títulos descritivos:** revisar os 9 títulos em `_build/projetos.json`.
+5. **Cidade da F e M** ("Autora" no site atual, corrigido para Aurora/SC).
 6. **Facebook oficial** (`/macchio.imobi` × `/macchio.eng`), **razão social/CNPJ**, **titular do CREA 177418-0**.
 7. **Logo vetorial oficial** e **foto do Djonas e do escritório**.
 8. **Domínio da imobiliária** (macchioimobiliaria.com.br): unificar aqui com 301.

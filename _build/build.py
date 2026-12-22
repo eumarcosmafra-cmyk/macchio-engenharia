@@ -42,6 +42,8 @@ PRIVACY = "politica-de-privacidade/"
 PROJECTS = json.loads((ROOT / "_build/projetos.json").read_text(encoding="utf-8"))
 BY_SLUG = {p["slug"]: p for p in PROJECTS}
 CATS = [("all", "Todos"), ("unifamiliar", "Residências"), ("multifamiliar", "Multifamiliares"), ("interiores", "Interiores e ampliações")]
+# Tipo sem nenhum projeto publicado não vira botão de filtro.
+CATS = [(c, t) for c, t in CATS if c == "all" or any(p["cat"] == c for p in PROJECTS)]
 WORD = (ROOT / "_build/logo-word.path").read_text()
 
 e = html.escape
@@ -445,7 +447,7 @@ def testimonials_html(prefix):
 
 # ---------- / ----------
 HERO = ("residencia-a-e-d", "01")
-FEATURED = ["residencia-f-e-m", "residencia-p-e-r", "residencia-l-e-g", "residencia-l-e-d", "multifamiliar-03", "interiores-j-e-j"]
+FEATURED = ["residencia-f-e-m", "residencia-p-e-r", "residencia-l-e-g", "residencia-l-e-d", "residencia-n-e-a", "multifamiliar-01"]
 
 
 def build_home():
@@ -504,7 +506,7 @@ def build_home():
           <span class="label">Portfólio</span>
           <h2 class="h2" id="work-title">Projetos desenvolvidos</h2>
           <div class="sec-aside">
-            <p class="muted">Residências, sobrados geminados, interiores e ampliações projetados pela Macchio. As imagens são perspectivas 3D (renderizações) dos projetos, não fotos de obras concluídas.</p>
+            <p class="muted">Residências e sobrados geminados projetados pela Macchio. As imagens são perspectivas 3D (renderizações) dos projetos, não fotos de obras concluídas.</p>
           </div>
         </div>
         <ul class="cards">
@@ -606,8 +608,8 @@ def build_sobre():
 
 # ---------- /servicos/ ----------
 # Imagem de cada serviço: sempre material dos projetos da Macchio, com legenda dizendo o que é.
-SVC_IMG = {"projetos": ("multifamiliar-01", "planta-01"), "obras": ("multifamiliar-03", "04"),
-           "financiamento": ("residencia-s-e-g", "01"), "imoveis": ("residencia-a-e-l", "04")}
+SVC_IMG = {"projetos": ("multifamiliar-01", "planta-01"), "obras": ("residencia-p-e-r", "01"),
+           "financiamento": ("residencia-s-e-g", "01"), "imoveis": ("residencia-i-e-o", "03")}
 
 
 def svc_figure(k, prefix):
@@ -695,11 +697,13 @@ def build_portfolio():
     counts = {c: (len(PROJECTS) if c == "all" else sum(p["cat"] == c for p in PROJECTS)) for c, _ in CATS}
     filters = "".join(f'<button type="button" data-filter="{c}" aria-pressed="{"true" if c == "all" else "false"}">{t}<sup>{counts[c]}</sup></button>' for c, t in CATS)
     cards = [project_card(p, pre, CARD_SIZES, heading="h2", eager=(i < 3)) for i, p in enumerate(PROJECTS)]
-    # Convite no meio da grade. Com 17 projetos, o bloco também completa a última linha (18 itens).
-    cards.insert(8, f"""        <li class="cards-cta">
-          <p class="label">Seu projeto</p>
-          <h2>Gostou de algum destes projetos?</h2>
-          <p>Conte o que você quer construir. A conversa começa pelo WhatsApp, sem compromisso.</p>
+    # Convite depois do 6º projeto. No desktop é uma faixa na linha inteira, então a grade não fica com buraco se a lista mudar.
+    cards.insert(6, f"""        <li class="cards-cta{"" if len(PROJECTS) % 2 else " is-row"}">
+          <div>
+            <p class="label">Seu projeto</p>
+            <h2>Gostou de algum destes projetos?</h2>
+            <p>Conte o que você quer construir. A conversa começa pelo WhatsApp, sem compromisso.</p>
+          </div>
           {pill("Conversar sobre meu projeto", wa(MSG["projetos"]), "", "whatsapp_portfolio_grade", whatsapp=True)}
         </li>""")
     cards = "\n".join(cards)
@@ -716,7 +720,7 @@ def build_portfolio():
       {crumbs(pre, [("Portfólio", None)])}
       <span class="label">Portfólio</span>
       <h1 class="h1">Portfólio<sup>{len(PROJECTS)}</sup></h1>
-      <p>A Macchio elabora projetos técnicos residenciais, comerciais e industriais, conforme as normas e os requisitos exigidos. Aqui estão residências, sobrados geminados, interiores e ampliações projetados em Rio do Sul e Aurora/SC. As imagens são perspectivas 3D (renderizações) dos projetos.</p>
+      <p>A Macchio elabora projetos técnicos residenciais, comerciais e industriais, conforme as normas e os requisitos exigidos. Aqui estão residências e sobrados geminados projetados em Rio do Sul e Aurora/SC. As imagens são perspectivas 3D (renderizações) dos projetos.</p>
     </div>
     <div class="pidx-bar">
       <div class="wrap pidx-bar-in">
@@ -742,8 +746,8 @@ def build_portfolio():
          "hasPart": [{"@type": "CreativeWork", "name": full_title(p), "alternateName": p["name"], "url": SITE + purl(p)} for p in PROJECTS]},
         breadcrumb([("Início", ""), ("Portfólio", "portfolio/")]),
     )
-    write_page("portfolio/", pre, "Portfólio | Projetos de casas, sobrados e interiores em Rio do Sul/SC | Macchio",
-               f"Portfólio Macchio: {len(PROJECTS)} projetos de residências, sobrados geminados, interiores e ampliações em Rio do Sul e Aurora/SC, com perspectivas 3D, área e programa de cada projeto.",
+    write_page("portfolio/", pre, "Portfólio | Projetos de casas e sobrados em Rio do Sul/SC | Macchio",
+               f"Portfólio Macchio: {len(PROJECTS)} projetos de residências e sobrados geminados em Rio do Sul e Aurora/SC, com perspectivas 3D, área e programa de cada projeto.",
                "assets/img/og-macchio.jpg", jsonld, body, current="portfolio")
 
 
