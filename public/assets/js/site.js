@@ -137,37 +137,78 @@
     });
   }
 
-  // Formulário de contato → WhatsApp com mensagem do serviço escolhido
+  // Formulário de contato: envia por e-mail (/api/contato/) ou abre o WhatsApp com a mesma mensagem
   const form = $("[data-lead-form]");
   if (form) {
+    const f = form.elements;
     const err = $("[data-form-err]", form);
-    const ok = $("[data-form-ok]", form);
-    const okLink = $("[data-form-link]", form);
+    const btn = $("[data-form-submit]", form);
+    const label = $("[data-form-label]", form);
+    const avisos = { enviado: $("[data-form-sent]", form), falha: $("[data-form-fail]", form), whatsapp: $("[data-form-ok]", form) };
+    const avisar = (qual) => Object.entries(avisos).forEach(([k, el]) => { el.hidden = k !== qual; });
     const pre = new URLSearchParams(window.location.search).get("interesse");
-    if (pre && form.elements.interesse.querySelector(`option[value="${CSS.escape(pre)}"]`)) form.elements.interesse.value = pre;
+    if (pre && f.interesse.querySelector(`option[value="${CSS.escape(pre)}"]`)) f.interesse.value = pre;
     const fail = (field, msg) => {
+      avisar(null);
       err.textContent = msg;
       field.setAttribute("aria-invalid", "true");
       field.focus();
+      return false;
     };
-    form.addEventListener("input", (e) => e.target.removeAttribute("aria-invalid"));
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const sel = form.elements.interesse;
-      const nome = form.elements.nome.value.trim();
-      if (!sel.value) return fail(sel, "Escolha a área de interesse.");
-      if (!nome) return fail(form.elements.nome, "Informe seu nome para continuarmos.");
+    const valido = (porEmail) => {
+      const digitos = f.telefone.value.replace(/\D/g, "");
+      if (!f.interesse.value) return fail(f.interesse, "Escolha a área de interesse.");
+      if (!f.nome.value.trim()) return fail(f.nome, "Informe seu nome para continuarmos.");
+      if (porEmail && (digitos.length < 10 || digitos.length > 13)) return fail(f.telefone, "Informe um telefone com DDD para receber nosso retorno.");
+      if (porEmail && !f.email.validity.valid) return fail(f.email, "Confira o e-mail informado.");
       err.textContent = "";
-      const lines = [sel.selectedOptions[0].dataset.msg, `Meu nome é ${nome}.`];
-      const msg = form.elements.mensagem.value.trim();
-      if (msg) lines.push(msg);
-      lines.push("(Mensagem enviada pelo site)");
-      track("whatsapp_formulario", { interesse: sel.value });
-      const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
-      okLink.href = url;
-      ok.hidden = false;
+      return true;
+    };
+    const linkWhatsApp = () => {
+      const msg = f.mensagem.value.trim();
+      const linhas = [f.interesse.selectedOptions[0].dataset.msg, `Meu nome é ${f.nome.value.trim()}.`, ...(msg ? [msg] : []), "(Mensagem enviada pelo site)"];
+      return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(linhas.join("\n"))}`;
+    };
+    form.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); err.textContent = ""; });
+    $("[data-form-wa]", form).addEventListener("click", () => {
+      if (!valido(false)) return;
+      track("whatsapp_formulario", { interesse: f.interesse.value });
+      const url = linkWhatsApp();
+      $("[data-form-link]", avisos.whatsapp).href = url;
+      avisar("whatsapp");
       const win = window.open(url, "_blank");
       if (win) win.opener = null; else window.location.href = url;
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (btn.disabled || !valido(true)) return;
+      avisar(null);
+      btn.disabled = true;
+      label.textContent = "Enviando…";
+      try {
+        const r = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          signal: AbortSignal.timeout(15000),
+        });
+        const res = await r.json().catch(() => null);
+        if (r.status === 422 && res?.message) { err.textContent = res.message; return; }
+        if (!r.ok || res?.ok !== true) throw new Error(`HTTP ${r.status}`);
+        track("email_formulario", { interesse: f.interesse.value });
+        window.dataLayer.push({ event: "generate_lead", form: "contato", assunto: f.interesse.value });
+        form.reset();
+        avisar("enviado");
+        avisos.enviado.focus();
+      } catch (e2) {
+        console.error("[site.js] Erro ao enviar o formulário:", e2);
+        $("[data-form-link]", avisos.falha).href = linkWhatsApp();
+        avisar("falha");
+        avisos.falha.focus();
+      } finally {
+        btn.disabled = false;
+        label.textContent = "Enviar mensagem";
+      }
     });
   }
 

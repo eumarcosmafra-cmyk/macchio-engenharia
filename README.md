@@ -15,7 +15,7 @@ Site https://macchioengenharia.com.br/ em [Astro](https://astro.build), que subs
 | `/servicos/` | "Nossos serviços" · 4 cards (o que inclui + WhatsApp próprio + formulário já com o serviço escolhido) · etapas do atendimento · FAQ · faixa de orçamento |
 | `/portfolio/` | 9 obras entregues e 9 projetos em grade uniforme ou lista; filtro por tipo |
 | `/portfolio/<slug original>/` | As 9 páginas de projeto, com os slugs do site atual (inclusive `https-macchioengenharia-com-br-portfolio-residencia-unifamiliar-n-e-a`, mantido para não quebrar a URL indexada). Título descritivo + nome original, ficha técnica, descrição, galeria, plantas, CTA e relacionados |
-| `/contato/` | "O que você precisa resolver?" · formulário que abre o WhatsApp com a mensagem pronta (aceita `?interesse=projetos\|obras\|financiamento\|imoveis\|regularizacao`) · canais de contato |
+| `/contato/` | "O que você precisa resolver?" · formulário que envia por e-mail ou abre o WhatsApp com a mensagem pronta (aceita `?interesse=projetos\|obras\|financiamento\|imoveis\|regularizacao`) · canais de contato |
 
 Menu igual ao atual: Início · Sobre a empresa · Serviços · Portfólio · Contato · botão **Orçamento** (para `/contato/`).
 
@@ -28,7 +28,7 @@ Menu igual ao atual: Início · Sobre a empresa · Serviços · Portfólio · Co
 - **Escopo:** "Projeto" para todas as obras. "Execução: prevista pela Macchio" só nas 2 publicadas em que o site atual diz "a execução dessa obra também será da Macchio" (P e R e Multifamiliar 01). Só as obras entregues têm a situação "Obra entregue".
 - **Títulos descritivos** (ex.: "Chalé com mezanino e vista panorâmica em Aurora") tirados da descrição real de cada obra. O nome original (ex.: "Residência P e R") aparece logo abaixo.
 - **Financiamento:** sem promessa de aprovação. Há um aviso de que crédito, condições e prazos dependem da instituição financeira.
-- **WhatsApp contextual:** cada serviço e cada obra abre o WhatsApp com uma mensagem própria. O formulário monta a mensagem a partir da área escolhida e informa o que acontece depois do envio.
+- **WhatsApp contextual:** cada serviço e cada obra abre o WhatsApp com uma mensagem própria. O formulário envia por e-mail e também oferece o WhatsApp, com a mensagem montada a partir da área escolhida.
 - **Sem carrossel, slideshow ou texto escondido:** depoimentos, etapas e serviços ficam visíveis de uma vez.
 
 ## Qualidade (Lighthouse 12.6, celular, servidor local, 29/10/2026)
@@ -71,7 +71,17 @@ npm run preview  # abre o resultado do build
 6. **Facebook oficial** (`/macchio.imobi` × `/macchio.eng`), **razão social/CNPJ**, **titular do CREA 177418-0**.
 7. **Logo vetorial oficial** e **foto do Djonas e do escritório**.
 8. **Domínio da imobiliária** (macchioimobiliaria.com.br): unificar aqui com 301.
-9. **Formulário:** hoje abre o WhatsApp. Se quiserem receber por e-mail também, é preciso um serviço de envio (Formspree, Resend etc.).
+9. **Formulário:** a caixa de destino precisa ser confirmada pelo link que a Cloudflare enviou.
+
+## Formulário
+
+Os formulários enviam para `contato@macchioengenharia.com.br` pelo Cloudflare Email Service, sem custo e sem senha no código:
+
+- `_cloudflare/worker.mjs`: caixa de destino, remetente (`formulario@site.macchioengenharia.com.br`) e assuntos. `_cloudflare/contato.mjs`: validação e envio. Testes: `npm test`.
+- O remetente usa o subdomínio `site.`, separado do e-mail da empresa: os registros de e-mail do domínio principal não foram alterados.
+- A caixa de destino precisa estar confirmada na conta Cloudflare (Email Service > Destination Addresses). Para trocar de caixa: confirmar a nova lá e mudar o endereço em `_cloudflare/worker.mjs` e em `wrangler.jsonc`.
+- O site só mostra “Mensagem enviada” quando o serviço aceita o envio. Se falhar, os dados continuam no formulário e o WhatsApp é oferecido.
+- As prévias na Vercel não enviam e-mail: o teste real é no site oficial.
 
 ## Publicar
 

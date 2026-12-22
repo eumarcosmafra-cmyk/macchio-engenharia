@@ -16,17 +16,22 @@ const jsonld = graph({ "@type": "ContactPage", "@id": url, url, name: "Contato |
         <Crumbs items={[{ label: "Contato" }]} />
         <span class="label">Contato</span>
         <h1 class="h1" id="page-title">O que você precisa resolver?</h1>
-        <p class="cta-lead">Ficou com dúvida ou quer saber como podemos te ajudar? Escolha a área de interesse e, se quiser, descreva sua necessidade. Ao enviar, o WhatsApp abre com a mensagem pronta: você revisa e envia para a nossa equipe.</p>
+        <p class="cta-lead">Ficou com dúvida ou quer saber como podemos te ajudar? Escolha a área de interesse e conte o que você precisa. Sua mensagem chega no e-mail da nossa equipe. Se preferir, continue pelo WhatsApp com o texto pronto.</p>
         <div class="cta-grid">
-          <form class="cta-form" data-lead-form novalidate>
+          <form class="cta-form" action="/api/contato/" method="post" data-lead-form novalidate>
             <div class="field"><label class="mono" for="f-int">Área de interesse</label>
               <select id="f-int" name="interesse" required><option value="">Selecione</option>{INTERESTS.map((i) => <option value={i.key} data-msg={i.msg}>{i.label}</option>)}</select>
             </div>
-            <div class="field"><label class="mono" for="f-nome">Seu nome</label><input id="f-nome" name="nome" type="text" autocomplete="name" required></div>
-            <div class="field"><label class="mono" for="f-msg">Sua necessidade (opcional)</label><textarea id="f-msg" name="mensagem" rows="3"></textarea></div>
+            <div class="field"><label class="mono" for="f-nome">Seu nome</label><input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="120" required></div>
+            <div class="field"><label class="mono" for="f-tel">Telefone ou WhatsApp</label><input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(47) 99999-9999" maxlength="32" required></div>
+            <div class="field"><label class="mono" for="f-email">Seu e-mail (opcional)</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="254"></div>
+            <div class="field"><label class="mono" for="f-msg">Sua necessidade (opcional)</label><textarea id="f-msg" name="mensagem" rows="3" maxlength="3000"></textarea></div>
+            <div class="vh" aria-hidden="true"><label for="f-site">Não preencha</label><input id="f-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
             <p class="form-err" data-form-err role="alert"></p>
-            <div><button class="pill pill--light" type="submit">Continuar no WhatsApp<span class="pill-ic" aria-hidden="true"><Icon name="i-wa" /><Icon name="i-wa" /></span></button></div>
-            <p class="form-note">O site não armazena o que você escreve aqui: a mensagem vai direto para o seu WhatsApp. <a href={`/${PRIVACY}`}>Política de privacidade</a></p>
+            <div class="form-acts"><button class="pill pill--light" type="submit" data-form-submit><span data-form-label>Enviar mensagem</span><span class="pill-ic" aria-hidden="true"><Icon name="i-arrow" /><Icon name="i-arrow" /></span></button><button class="link-u" type="button" data-form-wa><Icon name="i-wa" />Continuar no WhatsApp</button></div>
+            <p class="form-note">Seus dados são usados só para responder a este contato. <a href={`/${PRIVACY}`}>Política de privacidade</a></p>
+            <p class="form-ok" data-form-sent role="status" tabindex="-1" hidden>Mensagem enviada. Nossa equipe retorna pelo telefone informado.</p>
+            <p class="form-ok" data-form-fail role="status" tabindex="-1" hidden>Não foi possível enviar agora. Seus dados continuam aqui: tente de novo em instantes ou <a data-form-link href="#" target="_blank" rel="noopener">envie esta mensagem pelo WhatsApp</a>.</p>
             <p class="form-ok" data-form-ok role="status" hidden>Abrimos o WhatsApp com a sua mensagem em uma nova aba. Se ele não abriu, <a data-form-link href="#" target="_blank" rel="noopener">clique aqui</a>.</p>
           </form>
           <ul class="cta-info">

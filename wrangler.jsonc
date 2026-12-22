@@ -1,12 +1,17 @@
 {
   "name": "macchio-engenharia",
+  "main": "_cloudflare/worker.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "macchioengenharia.com.br", "custom_domain": true }],
+  // Formulário: só envia deste remetente para esta caixa, com até 5 mensagens por minuto de cada acesso.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["formulario@site.macchioengenharia.com.br"], "allowed_destination_addresses": ["contato@macchioengenharia.com.br"] }],
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "2601", "simple": { "limit": 5, "period": 60 } }],
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   }
 }
