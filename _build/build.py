@@ -908,7 +908,7 @@ def build_privacidade():
       <h2>Para que usamos</h2>
       <p>Para responder ao seu contato, preparar orçamentos e dar andamento ao serviço que você pediu.</p>
       <h2>Com quem compartilhamos</h2>
-      <p>Não vendemos dados. O site usa a hospedagem da Vercel, e as conversas passam pelo WhatsApp, que tem a própria política de privacidade.</p>
+      <p>Não vendemos dados. O site usa a hospedagem da Cloudflare, e as conversas passam pelo WhatsApp, que tem a própria política de privacidade.</p>
       {medicao}
       <h2>Seus direitos</h2>
       <p>Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode pedir a confirmação do tratamento, o acesso, a correção ou a exclusão dos seus dados. Escreva para <a class="inline-link" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
@@ -921,6 +921,24 @@ def build_privacidade():
     write_page(PRIVACY, pre, "Política de privacidade | Macchio Engenharia",
                "Como a Macchio Engenharia e Negócios Imobiliários trata os dados de quem visita o site e entra em contato.",
                "assets/img/og-macchio.jpg", jsonld, body)
+
+
+# ---------- 404.html ----------
+def build_404():
+    """Página de erro. Pode aparecer em qualquer endereço, por isso os caminhos partem da raiz."""
+    pre = "/"
+    title, lead = "Página não encontrada", "O endereço pode ter mudado ou sido digitado com erro."
+    body = f"""
+  <main id="conteudo">{pagehead(pre, "Erro 404", title, lead, [(title, None)])}
+    <section class="wrap sec legal">
+      <p><a class="inline-link" href="{pre}">Ir para o início</a> · <a class="inline-link" href="{pre}portfolio/">Ver o portfólio</a> · <a class="inline-link" href="{pre}contato/">Falar com a Macchio</a></p>
+    </section>
+  </main>"""
+    out = head(pre, f"{title} | Macchio Engenharia", lead, "", "assets/img/og-macchio.jpg", graph({"@type": "WebPage", "name": f"{title} | Macchio Engenharia"}))
+    canonical = f'  <link rel="canonical" href="{SITE}">\n'
+    assert canonical in out
+    out = out.replace(canonical, '  <meta name="robots" content="noindex">\n') + header(pre) + body + footer(pre) + "\n</body>\n</html>\n"
+    (ROOT / "404.html").write_text(out.replace("{WORD}", WORD), encoding="utf-8")
 
 
 def make_og(slug, file):
@@ -952,5 +970,6 @@ if __name__ == "__main__":
         build_project(p)
     build_contato()
     build_privacidade()
+    build_404()
     build_sitemap()
     print(f"ok: 6 páginas + {len(PROJECTS)} projetos em /portfolio/")
