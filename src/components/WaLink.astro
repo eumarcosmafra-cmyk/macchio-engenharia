@@ -1,0 +1,7 @@
+---
+import { wa } from "../data/site";
+import Icon from "./Icon.astro";
+interface Props { label: string; msg: string; track: string; class?: string }
+const { label, msg, track, class: cls = "link-u" } = Astro.props;
+---
+<a class={cls} href={wa(msg)} target="_blank" rel="noopener" data-track={track}><Icon name="i-wa" class="ic-wa" />{label}<span class="vh"> (abre o WhatsApp)</span></a>

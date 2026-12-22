@@ -1,0 +1,12 @@
+---
+import { TESTIMONIALS } from "../data/site";
+const initials = (name: string) => name.split(" ").slice(0, 2).map((w) => w[0]).join("");
+---
+<div class="tst-grid">
+  {TESTIMONIALS.map((t) => <figure class="tst">
+    <span class="tst-tag mono">{t.tag}</span>
+    <blockquote><p>“{t.quote}”</p></blockquote>
+    {t.full && <details class="tst-more"><summary>Ler depoimento completo</summary><div>{t.full.map((x) => <p>{x}</p>)}</div></details>}
+    <figcaption>{t.photo ? <img src={`/assets/img/depoimentos/${t.photo}.webp`} width="48" height="48" loading="lazy" decoding="async" alt=""> : <span class="ini" aria-hidden="true">{initials(t.name)}</span>}<strong>{t.name}</strong></figcaption>
+  </figure>)}
+</div>

@@ -1,0 +1,10 @@
+---
+// Capa do projeto. O view-transition-name liga o cartão à página do projeto na troca de página.
+import { type Projeto, coverAlt } from "../data/projetos";
+import ProjectImg from "./ProjectImg.astro";
+interface Props { p: Projeto; sizes: string; eager?: boolean }
+const { p, sizes, eager } = Astro.props;
+const c = p.renders[0];
+const style = `view-transition-name: p-${p.slug}${p.cover_pos ? `; object-position: ${p.cover_pos}` : ""}`;
+---
+<ProjectImg slug={p.slug} file={c.file} alt={coverAlt(p)} sizes={sizes} eager={eager} w={c.w} h={c.h} style={style} />

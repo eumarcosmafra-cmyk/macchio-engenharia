@@ -1,0 +1,60 @@
+---
+import CtaBand from "../components/CtaBand.astro";
+import PageHead from "../components/PageHead.astro";
+import Pill from "../components/Pill.astro";
+import ProjectImg from "../components/ProjectImg.astro";
+import Base from "../layouts/Base.astro";
+import { ADDRESS, CEP, CNPJ, CREA, CRECI, MAPS, ORG, ORG_REF, SITE, SITE_REF, breadcrumb, graph } from "../data/site";
+
+const url = `${SITE}sobre/`;
+const jsonld = graph(
+  { "@type": "AboutPage", "@id": url, url, name: "Sobre a Macchio", about: ORG_REF, isPartOf: SITE_REF },
+  ORG,
+  breadcrumb([["Início", ""], ["Sobre a empresa", "sobre/"]]),
+);
+---
+<Base title="Sobre a Macchio | Engenharia e imobiliária em Rio do Sul/SC" desc="Conheça a Macchio Engenharia e Negócios Imobiliários: fundada pelo engenheiro civil e corretor Djonas Roberto Matias, atua em projetos, obras, financiamento e imóveis em Rio do Sul/SC." path="sobre/" jsonld={jsonld} current="sobre">
+  <main id="conteudo">
+    <PageHead label="Sobre a empresa" title="Nós somos a Macchio" lead="Nascemos da vontade de fazer diferente e tornar leve e compreensível um processo conhecido pela dificuldade e pela burocracia." crumb="Sobre a empresa" />
+
+    <section class="wrap sec" aria-labelledby="story-title">
+      <div class="about-grid about-grid--light">
+        <figure class="about-media"><ProjectImg slug="residencia-l-e-d" file="06" alt="Perspectiva 3D da área gourmet integrada à cozinha, projeto Residência L e D" sizes="(min-width: 1024px) 40vw, 100vw" /><figcaption class="mono">Residência L e D · perspectiva 3D</figcaption></figure>
+        <div class="about-copy">
+          <span class="label">Nossa história</span>
+          <h2 class="h2" id="story-title">Engenheiro e corretor na mesma mesa.</h2>
+          <p class="lead">Fundada por Djonas Roberto Matias, corretor de imóveis e engenheiro civil formado em 2017, com experiência em venda de imóveis, projetos, gerenciamento e execução de obras e financiamentos imobiliários.</p>
+          <p>Atendemos as quatro frentes (venda de imóveis, financiamento, projetos e execução de obras) porque acreditamos na facilidade e no diferencial de iniciar e finalizar o processo com a mesma equipe, gerando ainda mais confiança e credibilidade.</p>
+          <p>Prezamos por inovação no processo, qualidade nos materiais e na mão de obra, e acreditamos que somente conhecendo a fundo a necessidade de cada cliente conseguimos atender o que ele espera.</p>
+          <p class="about-cta"><Pill label="Conheça os serviços" href="/servicos/" track="sobre_servicos" /></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec proc" aria-labelledby="mvv-title">
+      <div class="wrap">
+        <div class="sec-head"><span class="label">Missão, visão e valores</span><h2 class="h2" id="mvv-title">No que acreditamos</h2></div>
+        <ul class="mvv">
+          <li><span class="mono">Missão</span><p>Auxiliar nossos clientes e simplificar todos os processos da construção do seu sonho. Comprando com prudência, projetando com conhecimento e construindo com segurança.</p></li>
+          <li><span class="mono">Visão</span><p>Ser referência de qualidade no mercado em todos os serviços prestados, prezando pelo ótimo relacionamento com nossos clientes, criando um legado de respeito e compromisso.</p></li>
+          <li><span class="mono">Valores</span><p>Inovação no processo, ética, respeito e comprometimento.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="data-title">
+      <div class="faq-grid">
+        <div class="faq-head"><span class="label">Dados da empresa</span><h2 class="h2" id="data-title">Registros e endereço</h2></div>
+        <dl class="datalist">
+          <div><dt class="mono">Razão social</dt><dd>Macchio Engenharia e Negócios Imobiliários Ltda</dd></div>
+          <div><dt class="mono">CNPJ</dt><dd>{CNPJ}</dd></div>
+          <div><dt class="mono">Registro de engenharia</dt><dd>{CREA}</dd></div>
+          <div><dt class="mono">Registro imobiliário</dt><dd>{CRECI}</dd></div>
+          <div><dt class="mono">Fundador</dt><dd>Djonas Roberto Matias, engenheiro civil e corretor de imóveis</dd></div>
+          <div><dt class="mono">Escritório</dt><dd><a class="inline-link" href={MAPS} target="_blank" rel="noopener">{ADDRESS}, {CEP}</a></dd></div>
+        </dl>
+      </div>
+    </section>
+    <CtaBand />
+  </main>
+</Base>

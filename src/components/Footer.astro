@@ -1,0 +1,41 @@
+---
+import { CEP, CNPJ, CREA, CRECI, EMAIL, FACEBOOK, INSTAGRAM, MAPS, MSG, NAV, PHONE, PHONE_HREF, PRIVACY, wa } from "../data/site";
+import Icon from "./Icon.astro";
+---
+<footer class="ft" data-footer>
+  <div class="wrap">
+    <div class="ft-cols">
+      <div>
+        <a class="ft-logo" href="/" aria-label="Macchio, página inicial"><Icon name="logo" /></a>
+        <p class="muted">Engenharia e imobiliária em Rio do Sul/SC.<br>Projetos, obras, financiamento e imóveis.</p>
+      </div>
+      <div>
+        <h2 class="label label--light">Navegação</h2>
+        <ul>
+          {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="label label--light">Contato</h2>
+        <ul>
+          <li><a href={PHONE_HREF}>{PHONE}</a></li>
+          <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+          <li><a href={MAPS} target="_blank" rel="noopener">R. XV de Novembro, 336, sala 01<br>Centro, Rio do Sul/SC, {CEP}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="label label--light">Redes</h2>
+        <ul>
+          <li><a href={INSTAGRAM} target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href={FACEBOOK} target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-legal">
+      <span>© <span data-year>2026</span> Macchio Engenharia e Negócios Imobiliários Ltda</span>
+      <span>CNPJ {CNPJ} · {CREA} · {CRECI}</span>
+      <a href={`/${PRIVACY}`}>Política de privacidade</a>
+    </div>
+  </div>
+</footer>
+<a class="fab" href={wa(MSG.outro)} target="_blank" rel="noopener" data-fab data-track="whatsapp_flutuante"><Icon name="i-wa" /> WhatsApp<span class="vh"> (abre o WhatsApp)</span></a>

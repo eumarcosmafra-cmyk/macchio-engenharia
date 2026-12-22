@@ -1,10 +1,10 @@
-# Macchio Engenharia — novo site (v4)
+# Macchio Engenharia
 
-Redesign do site https://macchioengenharia.com.br/ (WordPress 6.1 + Elementor) como site estático: HTML, CSS e JS puros, sem framework. As páginas são geradas por um script Python a partir de um JSON com os dados das obras.
+Site https://macchioengenharia.com.br/ em [Astro](https://astro.build), que substituiu o WordPress. O build gera HTML estático, sem framework no navegador: só o CSS e o JS da pasta `public/assets/`.
 
 - Prévia: https://macchio-engenharia.vercel.app/ (com `noindex` em `*.vercel.app`)
 - A v3 aplicou o "Plano de melhorias UX/UI" enviado em 29/10/2026.
-- A v4 mantém **exatamente as mesmas URLs do site atual**: cada página existente tem a sua própria página, com os mesmos slugs.
+- A v4 mantém **exatamente as mesmas URLs do site antigo**: cada página existente tem a sua própria página, com os mesmos slugs.
 
 ## Estrutura (mesmas URLs do sitemap do WordPress, menos os projetos removidos)
 
@@ -19,11 +19,11 @@ Redesign do site https://macchioengenharia.com.br/ (WordPress 6.1 + Elementor) c
 
 Menu igual ao atual: Início · Sobre a empresa · Serviços · Portfólio · Contato · botão **Orçamento** (para `/contato/`).
 
-**Removidos a pedido da Macchio em 22/12/2026:** Interiores J e J, Interiores J e D, Residências M e L, A e L e N e C, Multifamiliares 02, 03 e 04. As URLs antigas redirecionam (301) para `/portfolio/`; os dados e imagens continuam no histórico do Git. Para voltar a exibir, restaure a pasta de imagens e o item em `projetos.json` e apague o redirecionamento.
+**Removidos a pedido da Macchio em 22/12/2026:** Interiores J e J, Interiores J e D, Residências M e L, A e L e N e C, Multifamiliares 02, 03 e 04. As URLs antigas redirecionam (301) para `/portfolio/`; os dados e imagens continuam no histórico do Git. Para voltar a exibir, restaure a pasta de imagens e o item em `projetos.json` e apague o redirecionamento (`vercel.json` e `public/_redirects`). No mesmo dia, a pedido da Macchio, "interiores" saiu dos serviços e do título da abertura.
 
 ## Regras de conteúdo aplicadas
 
-- **Render × obra:** cada imagem é identificada como foto da obra ou perspectiva 3D, no selo do card, na legenda, nos títulos da galeria e na imagem ampliada. Nas obras entregues, o tipo vem do campo `kind` (`pronta`, `etapa` ou `3d`) em `projetos.json`. A F.G. só tem perspectivas 3D: faltam fotos da obra pronta.
+- **Render × obra:** cada imagem é identificada como foto da obra ou perspectiva 3D, no selo do card, na legenda, nos títulos da galeria e na imagem ampliada. Nas obras entregues, o tipo vem do campo `kind` (`pronta`, `etapa` ou `3d`) em `src/data/projetos.json`. A F.G. só tem perspectivas 3D: faltam fotos da obra pronta.
 - **Obras entregues (`/portfolio/obra-entregue-<iniciais>/`):** o cliente aparece só pelas iniciais, inclusive nos nomes de arquivo. Não publicar nome, endereço, placa de veículo nem os metadados das fotos (localização). Cidade e área ficam em branco até a Macchio confirmar.
 - **Escopo:** "Projeto" para todas as obras. "Execução: prevista pela Macchio" só nas 2 publicadas em que o site atual diz "a execução dessa obra também será da Macchio" (P e R e Multifamiliar 01). Só as obras entregues têm a situação "Obra entregue".
 - **Títulos descritivos** (ex.: "Chalé com mezanino e vista panorâmica em Aurora") tirados da descrição real de cada obra. O nome original (ex.: "Residência P e R") aparece logo abaixo.
@@ -48,17 +48,24 @@ Testado: rastreamento completo pelos links internos (as 22 páginas são alcanç
 
 ## Como editar
 
-1. Dados das obras: `_build/projetos.json` (título descritivo, nome, tipo, cidade, área, escopo, execução, descrição, imagens).
-2. Serviços, etapas, depoimentos, FAQ e mensagens de WhatsApp: constantes no topo de `_build/build.py`.
-3. Gerar as páginas: `python3 _build/build.py` (precisa do Pillow para as imagens OG).
-4. Estilos: `assets/css/site.css`. Interações: `assets/js/site.js`.
+```sh
+npm install      # só na primeira vez (Node 22.23.4 ou mais novo)
+npm run dev      # prévia local, atualiza ao salvar
+npm run build    # gera o site em dist/
+npm run preview  # abre o resultado do build
+```
 
-## Validar com a Macchio antes de publicar no domínio
+1. Obras: `src/data/projetos.json` (título descritivo, nome, tipo, cidade, área, escopo, execução, descrição, imagens). As imagens ficam em `public/assets/img/projetos/<slug>/`, em WebP, nas larguras 800, 1280, 1600, 1920 e 2400 que existirem. A imagem de compartilhamento (`og.jpg`) é criada no build quando falta.
+2. Contatos, serviços, etapas, depoimentos, perguntas e mensagens de WhatsApp: `src/data/site.ts`.
+3. Textos de cada página: `src/pages/`. Partes repetidas (cabeçalho, rodapé, cartões, galeria): `src/components/`.
+4. Estilos: `public/assets/css/site.css`. Interações: `public/assets/js/site.js`. O número de versão no endereço desses arquivos é calculado no build.
+
+## Validar com a Macchio
 
 1. **Serviços:** confirmar as entregas listadas em cada card. Saíram do site atual e dos depoimentos: tipos de projeto, regularização, ampliação, execução × gerenciamento, reuniões de acompanhamento, intermediação, busca de terrenos e apoio burocrático.
 2. **Prioridade comercial:** qual serviço destacar primeiro. Hoje a ordem é Projetos → Obras → Financiamento → Imóveis.
 3. **Execução das 2 obras "previstas":** se foram executadas, trocar para "Obra executada" e, se possível, incluir fotos reais da obra pronta.
-4. **Títulos descritivos:** revisar os 9 títulos em `_build/projetos.json`.
+4. **Títulos descritivos:** revisar os 9 títulos em `src/data/projetos.json`.
 5. **Cidade da F e M** ("Autora" no site atual, corrigido para Aurora/SC).
 6. **Facebook oficial** (`/macchio.imobi` × `/macchio.eng`), **razão social/CNPJ**, **titular do CREA 177418-0**.
 7. **Logo vetorial oficial** e **foto do Djonas e do escritório**.
@@ -67,7 +74,10 @@ Testado: rastreamento completo pelos links internos (as 22 páginas são alcanç
 
 ## Publicar
 
-- Vercel: cada push na `main` atualiza o site. Framework "Other", sem build command. `_build/` e este README ficam fora do deploy (`.vercelignore`).
-- Endereços `*.vercel.app` recebem `X-Robots-Tag: noindex` (em `vercel.json`) para a prévia não competir no Google com o site atual. O domínio final não é afetado.
-- As URLs são as mesmas do WordPress, então não há redirect de páginas. `vercel.json` só redireciona resíduos do WordPress (`/feed/`, `/comments/feed/`, `/author/*`, `/elementor-hf/*` → início; `/wp-sitemap.xml` → `/sitemap.xml`) e os links da prévia anterior (`/projetos/*` → `/portfolio/*`). `trailingSlash: true` mantém a barra final, como no WordPress.
+Cada push na `main` publica sozinho:
+
+- **Site oficial (Cloudflare Workers):** o Workers Builds roda `npm run build` e `npx wrangler deploy` (`wrangler.jsonc`), que publica só a pasta `dist/`. Se o build falhar, a versão anterior continua no ar.
+- **Prévia (Vercel):** `vercel.json` já define Astro, o build e a pasta `dist/`. Endereços `*.vercel.app` recebem `noindex`.
+- Redirecionamentos e cabeçalhos ficam em dois lugares, um para cada hospedagem: `public/_redirects` e `public/_headers` (Cloudflare) e `vercel.json` (Vercel). Ao mudar um, mude o outro.
+- As URLs são as mesmas do WordPress, então não há redirect de páginas. Os redirecionamentos cobrem resíduos do WordPress (`/feed/`, `/comments/feed/`, `/author/*`, `/elementor-hf/*` → início; `/wp-sitemap.xml` → `/sitemap.xml`) e os links da prévia anterior (`/projetos/*` → `/portfolio/*`). `trailingSlash: true` mantém a barra final, como no WordPress.
 - Imagens antigas (`/wp-content/uploads/...`) não são redirecionadas. Se o Google Imagens trouxer tráfego relevante para elas, dá para mapeá-las depois.

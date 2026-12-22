@@ -1,0 +1,59 @@
+---
+import Crumbs from "../../components/Crumbs.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import Pill from "../../components/Pill.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Base from "../../layouts/Base.astro";
+import { CATS, DELIVERED_COUNT, PROJECTS, area, cityUf, fullTitle, imgSrc, purl, two } from "../../data/projetos";
+import { MSG, ORG_REF, SITE, SITE_REF, breadcrumb, graph, wa } from "../../data/site";
+
+// Convite depois do 6º projeto. No desktop é uma faixa na linha inteira, então a grade não fica com buraco se a lista mudar.
+const CONVITE = 6;
+const url = `${SITE}portfolio/`;
+const jsonld = graph(
+  {
+    "@type": "CollectionPage", "@id": url, url, name: "Portfólio | Macchio Engenharia", isPartOf: SITE_REF, about: ORG_REF,
+    hasPart: PROJECTS.map((p) => ({ "@type": "CreativeWork", name: fullTitle(p), alternateName: p.name, url: SITE + purl(p) })),
+  },
+  breadcrumb([["Início", ""], ["Portfólio", "portfolio/"]]),
+);
+---
+<Base title="Portfólio | Projetos de casas e sobrados em Rio do Sul/SC | Macchio" desc={`Portfólio da Macchio Engenharia, de Rio do Sul/SC: ${DELIVERED_COUNT} obras entregues e ${PROJECTS.length - DELIVERED_COUNT} projetos de residências e sobrados geminados, com fotos e perspectivas 3D.`} path="portfolio/" jsonld={jsonld} current="portfolio">
+  <main id="conteudo">
+    <div class="dark pidx" data-pidx>
+      <div class="wrap pidx-head">
+        <Crumbs items={[{ label: "Portfólio" }]} />
+        <span class="label">Portfólio</span>
+        <h1 class="h1">Portfólio<sup>{PROJECTS.length}</sup></h1>
+        <p>A Macchio elabora projetos técnicos residenciais, comerciais e industriais, conforme as normas e os requisitos exigidos. Aqui estão obras entregues e projetos de residências e sobrados geminados. Cada imagem indica se é foto da obra ou perspectiva 3D (renderização).</p>
+      </div>
+      <div class="pidx-bar">
+        <div class="wrap pidx-bar-in">
+          <div class="filters" role="group" aria-label="Filtrar projetos por tipo">{CATS.map((c) => <button type="button" data-filter={c.key} aria-pressed={c.key === "all" ? "true" : "false"}>{c.label}<sup>{c.count}</sup></button>)}</div>
+          <div class="views" role="group" aria-label="Visualização"><button type="button" data-view="grid" aria-pressed="true">Grade</button><button type="button" data-view="list" aria-pressed="false">Lista</button></div>
+        </div>
+      </div>
+      <div class="wrap">
+        <p class="vh" aria-live="polite" data-filter-status></p>
+        <ul class="cards cards--index" data-pgrid>
+          {PROJECTS.slice(0, CONVITE).map((p, i) => <ProjectCard p={p} heading="h2" eager={i < 3} />)}
+          <li class:list={["cards-cta", PROJECTS.length % 2 === 0 && "is-row"]}>
+            <div>
+              <p class="label">Seu projeto</p>
+              <h2>Gostou de algum destes projetos?</h2>
+              <p>Conte o que você quer construir. A conversa começa pelo WhatsApp, sem compromisso.</p>
+            </div>
+            <Pill label="Conversar sobre meu projeto" href={wa(MSG.projetos)} track="whatsapp_portfolio_grade" whatsapp />
+          </li>
+          {PROJECTS.slice(CONVITE).map((p) => <ProjectCard p={p} heading="h2" />)}
+        </ul>
+        <ul class="plist" data-plist hidden>
+          {PROJECTS.map((p, i) => <li class="prow" data-cat={p.cat} data-preview={imgSrc(p.slug, p.renders[0].file).src}>
+            <a href={`/${purl(p)}`}><span class="mono">{two(i + 1)}</span><span class="prow-t"><strong>{p.title}</strong><span class="mono">{p.name}</span></span><span class="mono c-type">{p.type}</span><span class="mono c-city">{cityUf(p) ?? ""}</span><span class="mono c-area">{area(p) ?? "—"}</span></a>
+          </li>)}
+        </ul>
+      </div>
+    </div>
+    <CtaBand title="Quer um projeto como estes?" text="Conte o que você quer construir: terreno, tamanho da casa e prazo. A equipe da Macchio indica o caminho." />
+  </main>
+</Base>

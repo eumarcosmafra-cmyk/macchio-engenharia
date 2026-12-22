@@ -1,0 +1,31 @@
+---
+import { ADDRESS, EMAIL, NAV, PHONE } from "../data/site";
+import { two } from "../data/projetos";
+import Icon from "./Icon.astro";
+import Pill from "./Pill.astro";
+interface Props { current?: string; solid?: boolean }
+const { current, solid = true } = Astro.props;
+---
+<header class="hd" data-header data-solid={solid ? "" : undefined}>
+  <div class="wrap hd-in">
+    <a class="hd-logo" href="/" aria-label="Macchio Engenharia e Negócios Imobiliários, página inicial"><Icon name="logo" /></a>
+    <nav class="hd-nav" aria-label="Principal">
+      {NAV.map((n) => <a href={n.href} aria-current={n.key === current ? "page" : undefined}>{n.label}</a>)}
+    </nav>
+    <Pill label="Orçamento" href="/contato/" class="pill--light pill--sm hd-cta" track="header_orcamento" />
+    <button class="hd-menu" type="button" data-menu-open aria-expanded="false" aria-haspopup="dialog">Menu <i aria-hidden="true"></i></button>
+  </div>
+</header>
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="wrap menu-top">
+    <a class="hd-logo" href="/" aria-label="Página inicial"><Icon name="logo" /></a>
+    <button class="hd-menu" type="button" data-menu-close>Fechar</button>
+  </div>
+  <nav class="wrap menu-nav" aria-label="Menu principal">
+    {NAV.map((n, i) => <a href={n.href} aria-current={n.key === current ? "page" : undefined}><span>{two(i + 1)}</span>{n.label}</a>)}
+  </nav>
+  <div class="wrap menu-foot">
+    <Pill label="Pedir orçamento" href="/contato/" class="pill--light" track="menu_orcamento" />
+    <p>{PHONE} · {EMAIL}<br>{ADDRESS}</p>
+  </div>
+</dialog>

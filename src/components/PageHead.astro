@@ -1,0 +1,13 @@
+---
+import Crumbs from "./Crumbs.astro";
+interface Props { label: string; title: string; lead: string; crumb: string }
+const { label, title, lead, crumb } = Astro.props;
+---
+<section class="pagehead dark" aria-labelledby="page-title">
+  <div class="wrap">
+    <Crumbs items={[{ label: crumb }]} />
+    <span class="label">{label}</span>
+    <h1 class="h1" id="page-title">{title}</h1>
+    <p class="pagehead-lead">{lead}</p>
+  </div>
+</section>

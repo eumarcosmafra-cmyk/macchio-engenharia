@@ -1,0 +1,67 @@
+---
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+import PageHead from "../components/PageHead.astro";
+import ServiceFigure from "../components/ServiceFigure.astro";
+import WaLink from "../components/WaLink.astro";
+import Base from "../layouts/Base.astro";
+import { two } from "../data/projetos";
+import { FAQ, MSG, ORG_REF, SERVICES, SITE, SITE_REF, STEPS, breadcrumb, graph } from "../data/site";
+
+const url = `${SITE}servicos/`;
+const jsonld = graph(
+  { "@type": "WebPage", "@id": url, url, name: "Serviços | Macchio Engenharia", isPartOf: SITE_REF, about: ORG_REF },
+  ...SERVICES.map((s) => ({ "@type": "Service", "@id": `${url}#servico-${s.key}`, name: s.title, description: s.text, provider: ORG_REF, areaServed: { "@type": "City", name: "Rio do Sul" } })),
+  { "@type": "FAQPage", "@id": `${url}#perguntas`, mainEntity: FAQ.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  breadcrumb([["Início", ""], ["Serviços", "servicos/"]]),
+);
+---
+<Base title="Serviços | Projetos, obras, financiamento e imóveis em Rio do Sul/SC | Macchio" desc="Projetos de engenharia, execução e gerenciamento de obras, orientação em financiamento imobiliário e compra e venda de imóveis em Rio do Sul/SC." path="servicos/" jsonld={jsonld} current="servicos">
+  <main id="conteudo">
+    <PageHead label="Serviços" title="Nossos serviços" lead="Não somos apenas uma imobiliária ou só uma construtora: somos a junção de ambas. Contrate uma frente isolada ou o processo completo, com a mesma equipe." crumb="Serviços" />
+
+    <section class="wrap sec" aria-label="Serviços">
+      <div class="svc-grid">
+        {SERVICES.map((s) => <article class="svc-card" id={`servico-${s.key}`} aria-labelledby={`svc-${s.key}`}>
+          <ServiceFigure img={s.img} />
+          <h2 class="svc-title" id={`svc-${s.key}`}>{s.title}</h2>
+          <p class="svc-desc">{s.text}</p>
+          <h3 class="label">O que inclui</h3>
+          <ul class="svc-list">{s.items.map((x) => <li><Icon name="i-check" /><span>{x}</span></li>)}</ul>
+          {s.note && <p class="svc-note">{s.note}</p>}
+          <div class="svc-cta"><WaLink label={s.cta} msg={MSG[s.key]} track={`whatsapp_servico_${s.key}`} class="btn-line" /><a class="svc-form" href={`/contato/?interesse=${s.key}`}>ou envie pelo formulário</a></div>
+        </article>)}
+      </div>
+    </section>
+
+    <section class="sec proc" id="como-funciona" aria-labelledby="proc-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">Como funciona</span>
+          <h2 class="h2" id="proc-title">Etapas do atendimento</h2>
+          <div class="sec-aside"><p class="muted">As etapas variam conforme o serviço contratado. Cada uma indica a frente a que se refere: você pode seguir o caminho completo ou começar por qualquer uma.</p></div>
+        </div>
+        <ol class="steps">
+          {STEPS.map((s, i) => <li class="step"><span class="step-n mono">{two(i + 1)}</span><h3>{s.title}</h3><p>{s.text}</p><span class="step-tag mono">{s.tag}</span></li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap sec" id="perguntas" aria-labelledby="faq-title">
+      <div class="faq-grid">
+        <div class="faq-head">
+          <span class="label">Perguntas frequentes</span>
+          <h2 class="h2" id="faq-title">Dúvidas comuns</h2>
+          <p>Não encontrou sua dúvida? <WaLink label="Pergunte no WhatsApp" msg="Olá! Tenho uma dúvida sobre os serviços da Macchio." track="whatsapp_faq" class="inline-link" />.</p>
+        </div>
+        <div class="faq-list">
+          {FAQ.map(({ q, a }, i) => <details class="faq-item" open={i === 0}>
+            <summary>{q}<span class="plus" aria-hidden="true"></span></summary>
+            <div class="faq-a"><p>{a}</p></div>
+          </details>)}
+        </div>
+      </div>
+    </section>
+    <CtaBand />
+  </main>
+</Base>

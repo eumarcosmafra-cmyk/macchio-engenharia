@@ -1,0 +1,61 @@
+---
+import Footer from "../components/Footer.astro";
+import Gtm from "../components/Gtm.astro";
+import Header from "../components/Header.astro";
+import Sprite from "../components/Sprite.astro";
+import { SITE } from "../data/site";
+import { jsonLd, versioned } from "../lib/util";
+
+interface Props {
+  title: string;
+  desc: string;
+  /** Endereço da página, sem o domínio (ex.: "contato/"). */
+  path?: string;
+  og?: string;
+  jsonld: object;
+  current?: string;
+  /** Cabeçalho com fundo desde o topo. Desligado na home, onde fica sobre a foto. */
+  solid?: boolean;
+  noindex?: boolean;
+}
+const { title, desc, path = "", og = "assets/img/og-macchio.jpg", jsonld, current, solid = true, noindex = false } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={desc}>
+  {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={SITE + path}>}
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Macchio Engenharia e Negócios Imobiliários">
+  <meta property="og:url" content={SITE + path}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={desc}>
+  <meta property="og:image" content={SITE + og}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script is:inline>document.documentElement.classList.replace("no-js", "js")</script>
+  <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <slot name="head" />
+  <link rel="stylesheet" href={versioned("assets/css/site.css")}>
+  <script is:inline src={versioned("assets/js/site.js")} defer></script>
+  <Gtm />
+  <script is:inline type="application/ld+json" set:html={jsonLd(jsonld)}></script>
+</head>
+<body>
+  <Gtm noscript />
+  <Sprite />
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <Header current={current} solid={solid} />
+  <slot />
+  <Footer />
+</body>
+</html>

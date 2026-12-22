@@ -1,0 +1,8 @@
+---
+// Imagem da galeria. "wide" ocupa a linha inteira, para a grade não terminar com um buraco.
+import { type Imagem, imgSrc } from "../data/projetos";
+interface Props { slug: string; img: Imagem; label: string; alt: string; class?: string; wide?: boolean; kind?: string }
+const { slug, img, label, alt, class: cls, wide = false, kind } = Astro.props;
+const { src, srcset, full } = imgSrc(slug, img.file);
+---
+<li><button class:list={["gal-item", cls, wide && "is-wide"]} type="button" data-lb-item data-full={full} data-kind={kind} aria-label={label}><img src={src} srcset={srcset} sizes={`(min-width: 900px) ${wide ? "96vw" : "48vw"}, 100vw`} width={img.w} height={img.h} loading="lazy" decoding="async" alt={alt}></button></li>

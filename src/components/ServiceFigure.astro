@@ -1,0 +1,12 @@
+---
+import { bySlug } from "../data/projetos";
+import type { Service } from "../data/site";
+import ProjectImg from "./ProjectImg.astro";
+interface Props { img: Service["img"] }
+const { slug, file } = Astro.props.img;
+const p = bySlug(slug);
+const plan = file.startsWith("planta");
+const r = (plan ? p.plans : p.renders).find((x) => x.file === file)!;
+const kind = plan ? "Planta humanizada" : "Perspectiva 3D";
+---
+<figure class:list={["svc-media", plan && "is-plan"]}><ProjectImg slug={slug} file={file} alt={`${kind} do projeto ${p.name}`} sizes="(min-width: 900px) 46vw, 100vw" w={r.w} h={r.h} /><figcaption class="badge mono">{kind} · {p.name}</figcaption></figure>

@@ -1,0 +1,7 @@
+---
+import { imgSrc } from "../data/projetos";
+interface Props { slug: string; file: string; alt: string; sizes: string; eager?: boolean; w?: number; h?: number; style?: string }
+const { slug, file, alt, sizes, eager = false, w = 800, h = 450, style } = Astro.props;
+const { src, srcset } = imgSrc(slug, file);
+---
+<img src={src} srcset={srcset} sizes={sizes} width={w} height={h} fetchpriority={eager ? "high" : undefined} loading={eager ? undefined : "lazy"} decoding="async" alt={alt} style={style}>

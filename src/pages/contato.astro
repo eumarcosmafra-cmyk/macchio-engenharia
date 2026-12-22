@@ -1,0 +1,42 @@
+---
+import Crumbs from "../components/Crumbs.astro";
+import Icon from "../components/Icon.astro";
+import ProjectImg from "../components/ProjectImg.astro";
+import Base from "../layouts/Base.astro";
+import { ADDRESS, CEP, EMAIL, INTERESTS, MAPS, MSG, ORG, ORG_REF, PHONE, PHONE_HREF, PRIVACY, SITE, SITE_REF, breadcrumb, graph, wa } from "../data/site";
+
+const url = `${SITE}contato/`;
+const jsonld = graph({ "@type": "ContactPage", "@id": url, url, name: "Contato | Macchio Engenharia", isPartOf: SITE_REF, about: ORG_REF }, ORG, breadcrumb([["Início", ""], ["Contato", "contato/"]]));
+---
+<Base title="Contato e orçamento | Macchio Engenharia em Rio do Sul/SC" desc={`Fale com a Macchio sobre projeto, obra, financiamento ou compra e venda de imóvel. WhatsApp ${PHONE}, ${EMAIL}. Escritório no Centro de Rio do Sul/SC.`} path="contato/" jsonld={jsonld} current="contato">
+  <main id="conteudo">
+    <section class="cta dark cta--page" aria-labelledby="page-title">
+      <div class="cta-bg" aria-hidden="true"><ProjectImg slug="residencia-n-e-a" file="06" alt="" sizes="100vw" /></div>
+      <div class="wrap cta-in">
+        <Crumbs items={[{ label: "Contato" }]} />
+        <span class="label">Contato</span>
+        <h1 class="h1" id="page-title">O que você precisa resolver?</h1>
+        <p class="cta-lead">Ficou com dúvida ou quer saber como podemos te ajudar? Escolha a área de interesse e, se quiser, descreva sua necessidade. Ao enviar, o WhatsApp abre com a mensagem pronta: você revisa e envia para a nossa equipe.</p>
+        <div class="cta-grid">
+          <form class="cta-form" data-lead-form novalidate>
+            <div class="field"><label class="mono" for="f-int">Área de interesse</label>
+              <select id="f-int" name="interesse" required><option value="">Selecione</option>{INTERESTS.map((i) => <option value={i.key} data-msg={i.msg}>{i.label}</option>)}</select>
+            </div>
+            <div class="field"><label class="mono" for="f-nome">Seu nome</label><input id="f-nome" name="nome" type="text" autocomplete="name" required></div>
+            <div class="field"><label class="mono" for="f-msg">Sua necessidade (opcional)</label><textarea id="f-msg" name="mensagem" rows="3"></textarea></div>
+            <p class="form-err" data-form-err role="alert"></p>
+            <div><button class="pill pill--light" type="submit">Continuar no WhatsApp<span class="pill-ic" aria-hidden="true"><Icon name="i-wa" /><Icon name="i-wa" /></span></button></div>
+            <p class="form-note">O site não armazena o que você escreve aqui: a mensagem vai direto para o seu WhatsApp. <a href={`/${PRIVACY}`}>Política de privacidade</a></p>
+            <p class="form-ok" data-form-ok role="status" hidden>Abrimos o WhatsApp com a sua mensagem em uma nova aba. Se ele não abriu, <a data-form-link href="#" target="_blank" rel="noopener">clique aqui</a>.</p>
+          </form>
+          <ul class="cta-info">
+            <li><a href={wa(MSG.outro)} target="_blank" rel="noopener" data-track="whatsapp_contato"><span class="mono">WhatsApp</span><span>{PHONE}</span><Icon name="i-wa" /></a></li>
+            <li><a href={PHONE_HREF} data-track="telefone_contato"><span class="mono">Telefone</span><span>{PHONE}</span><Icon name="i-arrow" /></a></li>
+            <li><a href={`mailto:${EMAIL}`} data-track="email_contato"><span class="mono">E-mail</span><span>{EMAIL}</span><Icon name="i-arrow" /></a></li>
+            <li><a href={MAPS} target="_blank" rel="noopener" data-track="mapa_contato"><span class="mono">Escritório · ver no mapa</span><span>{ADDRESS}, {CEP}</span><Icon name="i-arrow" /></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

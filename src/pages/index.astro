@@ -1,0 +1,104 @@
+---
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+import Pill from "../components/Pill.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import ProjectImg from "../components/ProjectImg.astro";
+import Testimonials from "../components/Testimonials.astro";
+import Base from "../layouts/Base.astro";
+import { PROJECTS, bySlug, coverAlt, imgSrc, purl, two } from "../data/projetos";
+import { CREA, CRECI, ORG, ORG_REF, SERVICES, SITE, graph, wa } from "../data/site";
+
+const HERO = { slug: "residencia-a-e-d", file: "01" };
+const FEATURED = ["residencia-f-e-m", "residencia-p-e-r", "residencia-l-e-g", "residencia-l-e-d", "residencia-n-e-a", "multifamiliar-01"];
+const hero = bySlug(HERO.slug);
+const jsonld = graph(
+  {
+    ...ORG,
+    hasOfferCatalog: {
+      "@type": "OfferCatalog", name: "Serviços Macchio",
+      itemListElement: SERVICES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.title, description: s.text, url: `${SITE}servicos/#servico-${s.key}` } })),
+    },
+  },
+  { "@type": "WebSite", "@id": `${SITE}#site`, url: SITE, name: "Macchio Engenharia e Negócios Imobiliários", inLanguage: "pt-BR", publisher: ORG_REF },
+);
+---
+<Base title="Macchio Engenharia | Projetos, obras e imóveis em Rio do Sul/SC" desc="Engenharia e imobiliária em Rio do Sul/SC: projetos de engenharia, execução e gerenciamento de obras, financiamento e compra e venda de imóveis." jsonld={jsonld} current="inicio" solid={false}>
+  <link slot="head" rel="preload" as="image" imagesrcset={imgSrc(HERO.slug, HERO.file).srcset} imagesizes="100vw" fetchpriority="high">
+  <main id="conteudo">
+    <section class="hero" data-hero aria-labelledby="hero-title">
+      <figure class="hero-media"><ProjectImg slug={HERO.slug} file={HERO.file} alt={coverAlt(hero)} sizes="100vw" eager /><figcaption class="mono"><a href={`/${purl(hero)}`}>{hero.name} · perspectiva 3D</a></figcaption></figure>
+      <div class="wrap hero-content">
+        <h1 class="hero-title" id="hero-title"><span class="label">Engenharia e imobiliária · Rio do Sul/SC</span><span class="hero-h">Do terreno vazio à casa pronta,</span> <span class="hero-h hero-h--soft">com uma equipe que cuida de tudo pra você!</span></h1>
+        <p class="hero-sub">Projeto, obra, financiamento e compra e venda de imóveis. Contrate o processo completo ou só a etapa de que você precisa.</p>
+        <div class="hero-ctas">
+          <Pill label="Planejar minha construção" href={wa("Olá! Quero planejar minha construção com a Macchio e gostaria de conversar com a equipe.")} class="pill--light" track="hero_planejar" whatsapp />
+          <a class="link-u" href="/portfolio/" data-track="hero_portfolio">Explorar projetos <Icon name="i-arrow" /></a>
+        </div>
+      </div>
+      <div class="wrap hero-more">
+        <nav class="hero-intents" aria-label="Encontre o serviço">
+          <span class="mono">Encontre o serviço</span>
+          <ul>{SERVICES.map((s) => <li><a href={`/servicos/#servico-${s.key}`}>{s.short}</a></li>)}</ul>
+        </nav>
+      </div>
+    </section>
+
+    <section class="wrap intro" aria-labelledby="intro-title">
+      <span class="label intro-label">Nós somos a Macchio</span>
+      <h2 class="vh" id="intro-title">Nós somos a Macchio</h2>
+      <p class="intro-text">Não somos só imobiliária nem só construtora. A Macchio reúne <strong>engenharia e negócios imobiliários</strong> para acompanhar o processo completo ou apenas a etapa em que você precisa de apoio.</p>
+      <a class="link-u intro-link" href="/sobre/">Saiba sobre nós <Icon name="i-arrow" /></a>
+      <dl class="facts">
+        <div><dt class="label">Engenharia</dt><dd>{CREA}</dd></div>
+        <div><dt class="label">Imobiliária</dt><dd>{CRECI}</dd></div>
+        <div><dt class="label">Portfólio</dt><dd>{PROJECTS.length} projetos publicados</dd></div>
+        <div><dt class="label">Escritório</dt><dd>Centro, Rio do Sul/SC</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec dark" aria-labelledby="work-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">Portfólio</span>
+          <h2 class="h2" id="work-title">Projetos desenvolvidos</h2>
+          <div class="sec-aside">
+            <p class="muted">Residências e sobrados geminados projetados pela Macchio. As imagens são perspectivas 3D (renderizações) dos projetos, não fotos de obras concluídas. As fotos de obras entregues estão no portfólio completo.</p>
+          </div>
+        </div>
+        <ul class="cards">
+          {FEATURED.map((s) => <ProjectCard p={bySlug(s)} />)}
+        </ul>
+        <div class="sec-foot"><Pill label={`Ver o portfólio completo (${PROJECTS.length} projetos)`} href="/portfolio/" class="pill--light" track="home_portfolio" /></div>
+      </div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="svc-title">
+      <div class="sec-head">
+        <span class="label">Serviços</span>
+        <h2 class="h2" id="svc-title">O que a Macchio faz por você</h2>
+        <div class="sec-aside"><p class="muted">Quatro frentes de atuação. Contrate só a que você precisa ou combine várias com a mesma equipe.</p></div>
+      </div>
+      <ul class="svc-minis">
+        {SERVICES.map((s, i) => <li class="svc-mini">
+          <a href={`/servicos/#servico-${s.key}`}>
+            <span class="mono">{two(i + 1)}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <span class="svc-mini-more">Ver o que inclui <Icon name="i-arrow" /></span>
+          </a>
+        </li>)}
+      </ul>
+      <div class="sec-foot sec-foot--start"><Pill label="Ver todos os serviços" href="/servicos/" track="home_servicos" /></div>
+    </section>
+
+    <section class="wrap sec sec--tight" aria-labelledby="tst-title">
+      <div class="sec-head">
+        <span class="label">Depoimentos</span>
+        <h2 class="h2" id="tst-title">Quem já trabalhou com a Macchio</h2>
+      </div>
+      <Testimonials />
+    </section>
+    <CtaBand />
+  </main>
+</Base>

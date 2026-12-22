@@ -1,0 +1,17 @@
+---
+import { CARD_SIZES, type Projeto, badge, metaLine, purl, scopeLine } from "../data/projetos";
+import Cover from "./Cover.astro";
+interface Props { p: Projeto; heading?: "h2" | "h3"; eager?: boolean }
+const { p, heading: Heading = "h3", eager } = Astro.props;
+---
+<li class="card" data-cat={p.cat}>
+  <a class="card-link" href={`/${purl(p)}`} data-cursor="Ver projeto">
+    <div class="card-media"><Cover p={p} sizes={CARD_SIZES} eager={eager} /><span class="badge mono">{badge(p)}</span></div>
+    <div class="card-body">
+      <Heading class="card-title">{p.title}</Heading>
+      <p class="card-name">{p.name}</p>
+      <p class="card-meta mono">{metaLine(p)}</p>
+      <p class="card-scope mono">{scopeLine(p)}</p>
+    </div>
+  </a>
+</li>

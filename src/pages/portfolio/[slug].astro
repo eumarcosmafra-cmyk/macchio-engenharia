@@ -1,0 +1,95 @@
+---
+import Cover from "../../components/Cover.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Gallery from "../../components/Gallery.astro";
+import Icon from "../../components/Icon.astro";
+import Pill from "../../components/Pill.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import Base from "../../layouts/Base.astro";
+import { KIND_LABEL, PROJECTS, type Projeto, area, cityUf, delivered, fullTitle, imgSrc, kindOf, kinds, lower, purl, related } from "../../data/projetos";
+import { ORG_REF, SITE, breadcrumb, graph, wa } from "../../data/site";
+
+export const getStaticPaths = () => PROJECTS.map((p) => ({ params: { slug: p.old_slug }, props: { p } }));
+
+const { p } = Astro.props as { p: Projeto };
+const entregue = delivered(p);
+const total = p.renders.length;
+const capa = p.renders[0];
+const capaImg = imgSrc(p.slug, capa.file);
+const capaKind = kindOf(p, capa);
+const nPlantas = p.plans.length;
+const temGaleria = total > 1 || nPlantas > 0;
+const crumb = entregue ? p.title : p.name;
+
+const ficha = (entregue
+  ? [["Tipo", p.type], ["Cidade", cityUf(p)], ["Área total", area(p)], ["Situação", "Obra entregue"], ["Imagens", kinds(p)]]
+  : [["Tipo", p.type], ["Cidade", cityUf(p)], ["Área total", area(p)], ["Escopo da Macchio", p.scope], ["Execução", p.exec],
+     ["Imagens", `${total} perspectivas 3D${nPlantas ? ` e ${nPlantas} planta${nPlantas > 1 ? "s" : ""} humanizada${nPlantas > 1 ? "s" : ""}` : ""}`]]
+).filter(([, v]) => v);
+
+const msg = entregue
+  ? `Olá! Vi a ${p.title} no site da Macchio e gostaria de conversar sobre um projeto semelhante.`
+  : `Olá! Vi o projeto ${p.name} (${p.title}) no site da Macchio e gostaria de solicitar um projeto semelhante.`;
+const legenda = capaKind === "pronta"
+  ? `Foto da obra pronta · imagem 1 de ${total}.`
+  : entregue
+    ? `Perspectiva 3D · imagem 1 de ${total}. As imagens desta página são renderizações do projeto, não fotos da obra.`
+    : `Perspectiva 3D · imagem 1 de ${total}. As imagens deste projeto são renderizações, não fotos da obra.`;
+
+const url = purl(p);
+const title = entregue ? `${p.title} · ${p.name} | Macchio Engenharia` : `${fullTitle(p)}/SC · ${p.name} | Macchio Engenharia`;
+const desc = entregue
+  ? `${p.title}: ${lower(p.desc[0])} Veja ${kinds(p)}. Macchio Engenharia, Rio do Sul/SC.`
+  : `${fullTitle(p)}/SC${p.area ? `, ${p.area}` : ""}. ${p.type} projetada pela Macchio Engenharia (${p.name}), com ${total} perspectivas 3D${nPlantas ? " e plantas humanizadas" : ""}.`;
+const jsonld = graph(
+  {
+    "@type": "CreativeWork", "@id": SITE + url, url: SITE + url, name: fullTitle(p), alternateName: p.name, genre: p.type,
+    description: p.desc.join(" "), image: [SITE + capaImg.full.slice(1)], inLanguage: "pt-BR", creator: ORG_REF,
+    ...(p.city ? { locationCreated: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: p.city, addressRegion: "SC", addressCountry: "BR" } } } : {}),
+  },
+  breadcrumb([["Início", ""], ["Portfólio", "portfolio/"], [crumb, url]]),
+);
+---
+<Base title={title} desc={desc} path={url} og={`assets/img/projetos/${p.slug}/og.jpg`} jsonld={jsonld} current="portfolio">
+  <link slot="head" rel="preload" as="image" imagesrcset={capaImg.srcset} imagesizes="100vw" fetchpriority="high">
+  <main id="conteudo">
+    <section class="phead dark" aria-labelledby="p-title">
+      <div class="wrap">
+        <Crumbs items={[{ label: "Portfólio", href: "/portfolio/" }, { label: crumb }]} />
+        <p class="label">{p.name} · {p.type}</p>
+        <h1 class="h1" id="p-title">{fullTitle(p)}</h1>
+        <dl class="phead-meta">{ficha.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}</dl>
+        <div class="phead-cta"><Pill label="Quero um projeto semelhante" href={wa(msg)} class="pill--light" track="whatsapp_projeto_topo" whatsapp />{temGaleria && <a class="link-u" href="#galeria">Ver a galeria <Icon name="i-arrow" /></a>}</div>
+      </div>
+      <figure class="wrap phero">
+        <button class="phero-btn" type="button" data-lb-item data-full={capaImg.full} data-kind={KIND_LABEL[capaKind]} aria-label={`Ampliar ${capaKind === "pronta" ? "foto" : "perspectiva 3D"} 1 de ${total}`}><Cover p={p} sizes="100vw" eager /></button>
+        <figcaption class="mono">{legenda}</figcaption>
+      </figure>
+    </section>
+    <section class="wrap pinfo" aria-labelledby="p-about">
+      <h2 class="label" id="p-about">{entregue ? "Sobre a obra" : "Descrição do projeto"}</h2>
+      <div class="pinfo-text">{p.desc.map((x) => <p>{x}</p>)}</div>
+    </section>
+    {temGaleria && <section class="wrap pgal" id="galeria" aria-label="Imagens do projeto"><Gallery p={p} /></section>}
+    <section class="wrap pcta" aria-labelledby="pcta-title">
+      <h2 class="h2" id="pcta-title">Quer um projeto semelhante?</h2>
+      <div class="pcta-actions">
+        <Pill label="Solicitar um projeto semelhante" href={wa(msg)} track="whatsapp_projeto_semelhante" whatsapp />
+        <a class="link-u" href="/portfolio/">Ver todo o portfólio <Icon name="i-arrow" /></a>
+      </div>
+    </section>
+    <section class="sec dark related" aria-labelledby="rel-title">
+      <div class="wrap">
+        <div class="sec-head sec-head--row"><h2 class="h2" id="rel-title">{entregue ? "Outras obras entregues" : "Projetos relacionados"}</h2><a class="link-u" href="/portfolio/">Ver todo o portfólio <Icon name="i-arrow" /></a></div>
+        <ul class="cards">
+          {related(p).map((x) => <ProjectCard p={x} />)}
+        </ul>
+      </div>
+    </section>
+  </main>
+  <dialog class="lb" data-lb aria-label="Imagem ampliada">
+    <div class="lb-top"><span class="mono">{crumb} · <span data-lb-kind>Perspectiva 3D</span></span><button class="circ" type="button" data-lb-close aria-label="Fechar"><Icon name="i-close" /></button></div>
+    <figure class="lb-fig"><img alt=""></figure>
+    <div class="lb-bot"><span class="mono" data-lb-count aria-live="polite"></span><div class="lb-nav"><button class="circ" type="button" data-lb-prev aria-label="Imagem anterior"><Icon name="i-prev" /></button><button class="circ" type="button" data-lb-next aria-label="Próxima imagem"><Icon name="i-arrow" /></button></div></div>
+  </dialog>
+</Base>

@@ -1,0 +1,31 @@
+---
+import PageHead from "../components/PageHead.astro";
+import Base from "../layouts/Base.astro";
+import { ADDRESS, CEP, CNPJ, EMAIL, GTM_ID, ORG_REF, PRIVACY, SITE, SITE_REF, breadcrumb, graph } from "../data/site";
+
+const url = SITE + PRIVACY;
+const jsonld = graph({ "@type": "WebPage", "@id": url, url, name: "Política de privacidade | Macchio Engenharia", isPartOf: SITE_REF, about: ORG_REF }, breadcrumb([["Início", ""], ["Política de privacidade", PRIVACY]]));
+---
+<Base title="Política de privacidade | Macchio Engenharia" desc="Como a Macchio Engenharia e Negócios Imobiliários trata os dados de quem visita o site e entra em contato." path={PRIVACY} jsonld={jsonld}>
+  <main id="conteudo">
+    <PageHead label="Privacidade" title="Política de privacidade" lead="Como a Macchio trata os dados de quem visita o site e entra em contato." crumb="Política de privacidade" />
+    <section class="wrap sec legal">
+      <h2>Quem é responsável</h2>
+      <p>Macchio Engenharia e Negócios Imobiliários Ltda, CNPJ {CNPJ}, com escritório na {ADDRESS}, CEP {CEP}.</p>
+      <h2>Quais dados tratamos</h2>
+      <p>No formulário de contato você informa seu nome, a área de interesse e, se quiser, uma mensagem. Esses dados não ficam armazenados no site: ao enviar, o WhatsApp abre com o texto pronto e só chega até nós se você confirmar o envio por lá.</p>
+      <p>Se você fala com a gente por WhatsApp, telefone ou e-mail, recebemos o seu contato e o que você escrever.</p>
+      <p>Como em qualquer site, o serviço de hospedagem registra dados técnicos do acesso, como endereço IP e tipo de navegador, por segurança.</p>
+      <h2>Para que usamos</h2>
+      <p>Para responder ao seu contato, preparar orçamentos e dar andamento ao serviço que você pediu.</p>
+      <h2>Com quem compartilhamos</h2>
+      <p>Não vendemos dados. O site usa a hospedagem da Cloudflare, e as conversas passam pelo WhatsApp, que tem a própria política de privacidade.</p>
+      <h2>Cookies e medição</h2>
+      {GTM_ID
+        ? <p>Usamos o Google Tag Manager para medir visitas e cliques nos botões do site. Essas ferramentas podem gravar cookies no seu navegador. Você pode bloqueá-los nas configurações do navegador sem perder o acesso às páginas.</p>
+        : <p>Hoje o site não usa cookies de publicidade. Para contar visitas e medir a velocidade das páginas, usamos o Cloudflare Web Analytics, que, segundo a Cloudflare, não coleta dados pessoais dos visitantes. Se isso mudar, esta página será atualizada.</p>}
+      <h2>Seus direitos</h2>
+      <p>Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode pedir a confirmação do tratamento, o acesso, a correção ou a exclusão dos seus dados. Escreva para <a class="inline-link" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+    </section>
+  </main>
+</Base>

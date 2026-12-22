@@ -1,0 +1,8 @@
+---
+// Botão principal. Com whatsapp, abre em outra aba e avisa o leitor de tela.
+import Icon from "./Icon.astro";
+interface Props { label: string; href: string; class?: string; track?: string; whatsapp?: boolean }
+const { label, href, class: cls, track, whatsapp = false } = Astro.props;
+const icon = whatsapp ? "i-wa" : "i-arrow";
+---
+<a class:list={["pill", cls]} href={href} target={whatsapp ? "_blank" : undefined} rel={whatsapp ? "noopener" : undefined} data-track={track}>{label}{whatsapp && <span class="vh"> (abre o WhatsApp)</span>}<span class="pill-ic" aria-hidden="true"><Icon name={icon} /><Icon name={icon} /></span></a>

@@ -1,0 +1,15 @@
+---
+import PageHead from "../components/PageHead.astro";
+import Base from "../layouts/Base.astro";
+import { graph } from "../data/site";
+const title = "Página não encontrada";
+const lead = "O endereço pode ter mudado ou sido digitado com erro.";
+---
+<Base title={`${title} | Macchio Engenharia`} desc={lead} jsonld={graph({ "@type": "WebPage", name: `${title} | Macchio Engenharia` })} noindex>
+  <main id="conteudo">
+    <PageHead label="Erro 404" title={title} lead={lead} crumb={title} />
+    <section class="wrap sec legal">
+      <p><a class="inline-link" href="/">Ir para o início</a> · <a class="inline-link" href="/portfolio/">Ver o portfólio</a> · <a class="inline-link" href="/contato/">Falar com a Macchio</a></p>
+    </section>
+  </main>
+</Base>

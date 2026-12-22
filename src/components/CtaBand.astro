@@ -1,0 +1,20 @@
+---
+import { MSG } from "../data/site";
+import Pill from "./Pill.astro";
+import WaLink from "./WaLink.astro";
+interface Props { title?: string; text?: string }
+const { title = "O que você precisa resolver?", text = "Fale com a nossa equipe sobre projeto, obra, financiamento ou compra e venda de imóvel." } = Astro.props;
+---
+<section class="cta cta--band" aria-labelledby="band-title">
+  <div class="wrap cta-in">
+    <div>
+      <span class="label">Orçamento</span>
+      <h2 class="h2" id="band-title">{title}</h2>
+      <p class="cta-lead">{text}</p>
+    </div>
+    <div class="band-actions">
+      <Pill label="Pedir orçamento" href="/contato/" track="band_orcamento" />
+      <WaLink label="Conversar no WhatsApp" msg={MSG.outro} track="whatsapp_band" />
+    </div>
+  </div>
+</section>

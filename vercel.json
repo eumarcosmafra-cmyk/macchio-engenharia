@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "npm run build && rm -f dist/_headers dist/_redirects",
+  "outputDirectory": "dist",
   "trailingSlash": true,
   "redirects": [
     {
