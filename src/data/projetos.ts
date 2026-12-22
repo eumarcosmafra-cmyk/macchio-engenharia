@@ -63,6 +63,9 @@ export const kindOf = (p: Projeto, r: Imagem): Kind => {
   return r.kind;
 };
 
+/** Foto de obra é 4:3 e perspectiva 3D é 16:9: o quadro acompanha a imagem, para não cortar a casa nem a marca d'água. */
+export const quadro = (p: Projeto) => (delivered(p) ? "is-43" : "is-169");
+
 /** Conta as imagens de uma obra entregue por tipo, para o texto nunca chamar perspectiva 3D de foto. */
 export const kinds = (p: Projeto) => {
   const n = (k: Kind) => p.renders.filter((r) => r.kind === k).length;

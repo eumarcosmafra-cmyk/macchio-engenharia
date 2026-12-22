@@ -381,22 +381,22 @@
   "desc": [
    "Casa com garagem coberta, painel escuro com veios claros na fachada, área gourmet com churrasqueira e piscina com cascata."
   ],
-  "cover_alt": "Fachada com garagem coberta, porta preta e painel escuro",
-  "cover_pos": "0% 50%",
+  "cover_alt": "Entrada da casa com painel escuro e janela alta",
+  "cover_pos": "30% 50%",
   "renders": [
-   {
-    "file": "01",
-    "w": 800,
-    "h": 450,
-    "kind": "3d",
-    "alt": "Fachada com garagem coberta, porta preta e painel escuro"
-   },
    {
     "file": "02",
     "w": 800,
     "h": 450,
     "kind": "3d",
     "alt": "Entrada da casa com painel escuro e janela alta"
+   },
+   {
+    "file": "01",
+    "w": 800,
+    "h": 450,
+    "kind": "3d",
+    "alt": "Fachada com garagem coberta, porta preta e painel escuro"
    },
    {
     "file": "03",

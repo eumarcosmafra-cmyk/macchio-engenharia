@@ -10,13 +10,15 @@ const itens = p.renders.map((r, i) => ({ r, j: i + 1 })).slice(1);
 const blocos = ([["pronta", "Obra pronta"], ["etapa", "Etapas da obra"], ["3d", "Projeto · perspectivas 3D"]] as [Kind, string][])
   .map(([kind, titulo]) => ({ kind, titulo, itens: itens.filter((x) => x.r.kind === kind) }))
   .filter((b) => b.itens.length);
+// Três fotos ficam lado a lado, sem uma delas esticada na largura toda.
+const tres = (b: { kind: Kind; itens: unknown[] }) => b.kind !== "3d" && b.itens.length === 3;
 ---
 {delivered(p)
   ? blocos.map((b) => <>
       <h2 class="label gal-h">{b.kind === "3d" && b.itens.length === 1 ? "Projeto · perspectiva 3D" : b.titulo}</h2>
-      <ul class="gal">{b.itens.map(({ r, j }, n) => {
-        const wide = b.itens.length % 2 === 1 && n === 0;
-        return <GalleryItem slug={p.slug} img={r} wide={wide} class={!wide && b.kind !== "3d" ? "is-photo" : undefined} kind={KIND_LABEL[b.kind]} label={`Ampliar ${b.kind === "3d" ? "perspectiva 3D" : "foto"} ${j} de ${total}`} alt={`${KIND_LABEL[b.kind]}: ${lower(r.alt ?? "")}`} />;
+      <ul class:list={["gal", tres(b) && "gal--3"]}>{b.itens.map(({ r, j }, n) => {
+        const wide = b.itens.length % 2 === 1 && n === 0 && !tres(b);
+        return <GalleryItem slug={p.slug} img={r} wide={wide} class={b.kind !== "3d" ? "is-photo" : undefined} kind={KIND_LABEL[b.kind]} label={`Ampliar ${b.kind === "3d" ? "perspectiva 3D" : "foto"} ${j} de ${total}`} alt={`${KIND_LABEL[b.kind]}: ${lower(r.alt ?? "")}`} />;
       })}</ul>
     </>)
   : itens.length > 0 && <>

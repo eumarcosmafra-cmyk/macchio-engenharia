@@ -58,7 +58,8 @@ npm run preview  # abre o resultado do build
 1. Obras: `src/data/projetos.json` (título descritivo, nome, tipo, cidade, área, escopo, execução, descrição, imagens). As imagens ficam em `public/assets/img/projetos/<slug>/`, em WebP, nas larguras 800, 1280, 1600, 1920 e 2400 que existirem. A imagem de compartilhamento (`og.jpg`) é criada no build quando falta.
 2. Contatos, serviços, etapas, depoimentos, perguntas e mensagens de WhatsApp: `src/data/site.ts`.
 3. Textos de cada página: `src/pages/`. Partes repetidas (cabeçalho, rodapé, cartões, galeria): `src/components/`.
-4. Estilos: `public/assets/css/site.css`. Interações: `public/assets/js/site.js`. O número de versão no endereço desses arquivos é calculado no build.
+4. Enquadramento: o quadro acompanha a imagem (4:3 para foto de obra, 16:9 para perspectiva 3D), então nada é cortado. Só a F.G. usa um 3D em quadro 4:3, com o ponto de foco em `cover_pos`.
+5. Estilos: `public/assets/css/site.css`. Interações: `public/assets/js/site.js`. O número de versão no endereço desses arquivos é calculado no build.
 
 ## Validar com a Macchio
 

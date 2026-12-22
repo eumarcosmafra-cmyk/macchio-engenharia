@@ -53,7 +53,7 @@ const jsonld = graph(
 <Base title={title} desc={desc} path={url} og={`assets/img/projetos/${p.slug}/og.jpg`} jsonld={jsonld} current="portfolio">
   <link slot="head" rel="preload" as="image" imagesrcset={capaImg.srcset} imagesizes="100vw" fetchpriority="high">
   <main id="conteudo">
-    <section class="phead dark" aria-labelledby="p-title">
+    <section class:list={["phead dark", capaKind !== "3d" && "phead--foto"]} aria-labelledby="p-title">
       <div class="wrap">
         <Crumbs items={[{ label: "Portfólio", href: "/portfolio/" }, { label: crumb }]} />
         <p class="label">{p.name} · {p.type}</p>
