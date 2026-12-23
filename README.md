@@ -83,6 +83,10 @@ Os formulários enviam para `contato@macchioengenharia.com.br` pelo Cloudflare E
 - O site só mostra “Mensagem enviada” quando o serviço aceita o envio. Se falhar, os dados continuam no formulário e o WhatsApp é oferecido.
 - As prévias na Vercel não enviam e-mail: o teste real é no site oficial.
 
+## Webmail
+
+O e-mail da empresa continua no servidor antigo. O webmail abria pelo endereço do site; agora o endereço é `https://mail.macchioengenharia.com.br/webmail`. Os caminhos antigos (`/webmail`, `/cpsess…`, `/roundcube…`) desviam para lá, em `public/_redirects`. Não apagar o registro `mail` do domínio.
+
 ## Publicar
 
 Cada push na `main` publica sozinho:

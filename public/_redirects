@@ -62,3 +62,8 @@
 /elementor-hf/ / 301
 /author/* / 301
 /elementor-hf/* / 301
+# Webmail da empresa: abria pelo endereço do site no servidor antigo; agora vai para o endereço próprio dele.
+/webmail https://mail.macchioengenharia.com.br/webmail 302
+/webmail/* https://mail.macchioengenharia.com.br/webmail 302
+/cpsess* https://mail.macchioengenharia.com.br/webmail 302
+/roundcube* https://mail.macchioengenharia.com.br/webmail 302
